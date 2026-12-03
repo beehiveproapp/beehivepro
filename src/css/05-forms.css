@@ -1,0 +1,71 @@
+/* --- مجموعة إدخال بأزرار +/- --- */
+.input-group {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    width: 100%;
+}
+.input-group input {
+    padding: var(--space-3);
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    width: 100%;
+    text-align: center;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-size: 16px;
+    flex-grow: 1;
+    -moz-appearance: textfield;
+}
+.input-group input::-webkit-outer-spin-button,
+.input-group input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.input-group button {
+    background-color: var(--header-alt-color);
+    color: var(--button-primary-text);
+    padding: var(--space-3);
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    font-size: 18px;
+    width: var(--touch-min);
+    min-height: var(--touch-min);
+    flex-shrink: 0;
+}
+.input-group button:hover { opacity: 0.88; transform: none; }
+/* --- نهاية مجموعة الإدخال --- */
+
+label { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+
+input, select, textarea {
+    padding: var(--space-3); margin: var(--space-1) 0; border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm); width: 100%;
+    background-color: var(--bg-color); color: var(--text-color); font-size: 16px;
+    font-family: inherit;
+    min-height: var(--touch-min);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+input:focus, select:focus, textarea:focus {
+    border-color: var(--header-alt-color);
+    outline: none;
+}
+textarea { min-height: 90px; }
+
+button {
+    background-color: var(--header-alt-color); color: var(--button-primary-text);
+    padding: var(--space-3) var(--space-5); margin: var(--space-1);
+    border: none; border-radius: var(--radius-sm); cursor: pointer;
+    font-size: 16px; font-weight: 600; font-family: inherit;
+    min-height: var(--touch-min);
+    transition: background-color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+}
+button:hover { background-color: var(--header-alt-hover); }
+button:active { transform: scale(0.97); }
+button:disabled { background-color: var(--button-disabled-bg); color: var(--button-disabled-text); cursor: not-allowed; transform: none; opacity: 1; }

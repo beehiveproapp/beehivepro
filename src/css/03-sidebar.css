@@ -1,0 +1,91 @@
+.main-content-wrapper { display: flex; width: 100%; }
+
+.sidebar {
+    width: 268px;
+    background: linear-gradient(180deg, var(--sidebar-bg-color), var(--sidebar-bg-color-alt));
+    color: var(--sidebar-text-color);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-lg);
+    transition: width var(--transition-base);
+    flex-shrink: 0;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+.sidebar.collapsed { width: 64px; padding-inline: var(--space-2); }
+.sidebar.collapsed .sidebar-text,
+.sidebar.collapsed .menu-group-header span:first-child,
+.sidebar.collapsed .site-button-controls,
+.sidebar.collapsed .site-name-span { display: none; }
+
+.sidebar-header { text-align: center; }
+.sidebar h2 {
+    color: var(--sidebar-accent);
+    text-align: center;
+    margin: 0 0 var(--space-4) 0;
+    display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+    font-size: 1.15rem;
+    letter-spacing: 0.2px;
+}
+
+.menu-toggle-btn {
+    background: rgba(255,255,255,0.06);
+    border: none; color: var(--sidebar-text); font-size: 20px; cursor: pointer;
+    padding: var(--space-2); width: 100%; min-height: var(--touch-min);
+    border-radius: var(--radius-sm); text-align: center; margin-bottom: var(--space-2);
+    transition: background var(--transition-fast);
+}
+.menu-toggle-btn:hover { background: rgba(255,255,255,0.14); }
+
+.menu-group { margin-bottom: var(--space-2); }
+.menu-group-header {
+    /* إعادة ضبط مظهر الزر العام (اللون/الخلفية/الوزن) ليبقى شكله
+       كعنوان قسم قابل للطي كما كان تماماً حين كان <div> — التغيير
+       هنا في الدلالة والوصول فقط (زر حقيقي قابل للتركيز والتفعيل
+       بالكيبورد)، وليس في المظهر. */
+    background: none; border: none; color: inherit; font-family: inherit;
+    width: 100%; text-align: right; margin: 0;
+    padding: var(--space-3); cursor: pointer; display: flex;
+    align-items: center; gap: var(--space-2); font-weight: 700; border-radius: var(--radius-sm);
+    min-height: var(--touch-min);
+    transition: background-color var(--transition-fast);
+    font-size: 0.95rem;
+}
+.menu-group-header:hover { background-color: rgba(255,255,255,0.08); color: inherit; }
+.menu-group-content {
+    max-height: 0; transition: max-height var(--transition-base);
+    overflow: hidden; background-color: rgba(0,0,0,0.22); border-radius: var(--radius-sm);
+}
+.menu-group-content.open { max-height: 500px; }
+
+.menu-button, .site-button {
+    display: flex; align-items: center; gap: var(--space-2);
+    width: 100%; padding: var(--space-3); min-height: var(--touch-min);
+    background: none; color: var(--sidebar-text-color);
+    border: none; text-align: right; border-radius: var(--radius-sm);
+    cursor: pointer; font-size: 0.94rem; font-family: inherit;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.menu-button i, .site-button i { width: 20px; text-align: center; }
+.menu-button:hover, .site-button:hover { background-color: rgba(217, 119, 6, 0.35); color: var(--sidebar-text); }
+.site-button.active, .menu-button.active {
+    background-color: var(--header-alt-color); color: var(--button-primary-text); font-weight: 700;
+    box-shadow: var(--shadow-sm);
+}
+
+/* -- إدارة المواقع -- */
+.site-button-controls { display: flex; align-items: center; gap: var(--space-2); margin-right: auto; opacity: 0; transition: opacity var(--transition-fast); }
+.site-button:hover .site-button-controls, .site-button.active .site-button-controls { opacity: 1; }
+.site-control-btn {
+    background: none; border: none; color: var(--sidebar-text-color); cursor: pointer;
+    font-size: 14px; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);
+    min-width: 32px; min-height: 32px;
+}
+.site-control-btn:hover { background-color: rgba(255, 255, 255, 0.2); }
+.site-name-input {
+    background: rgba(0,0,0,0.4); border: 1px solid var(--header-alt-color); color: var(--sidebar-text);
+    border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); font-family: inherit; font-size: 1em; width: 120px;
+}
+
+.sidebar-footer { display: flex; flex-direction: column; gap: var(--space-1); }

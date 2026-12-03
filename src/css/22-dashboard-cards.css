@@ -1,0 +1,135 @@
+/* ==========================================
+   1. بطاقات لوحة التحكم والإحصائيات
+   ========================================== */
+.kpi-card, .upcoming-card, .star-season-card, .settings-card, .recommendation-card {
+    background: var(--content-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+    position: relative;
+    overflow: hidden;
+}
+
+.kpi-card:hover, .upcoming-card:hover, .chart-container:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* حجم يتمدد بسلاسة مع عرض حاوية البطاقة نفسها (وليس بخطوة واحدة
+   عند نقطة توقف)، عبر وحدة cqi المرتبطة بحاوية "card" أدناه —
+   هذا هو التطبيق الفعلي لتوصية الطباعة المرنة (Fluid Typography). */
+.kpi-card h3 { font-size: clamp(0.85rem, 4.5cqi, 1rem); opacity: 0.85; margin-bottom: var(--space-4); }
+.kpi-value { font-size: clamp(26px, 9cqi, 40px); }
+
+/* Container Queries: تتكيف البطاقة مع عرض حاويتها الفعلي (وليس
+   عرض الشاشة)، فتُعرض مضغوطة إن وُضعت داخل شريط جانبي أو عمود ضيق،
+   وموسّعة إن وُضعت في لوحة تحكم رئيسية واسعة — دون فئات إضافية. */
+.kpi-card, .upcoming-card, .settings-card, .recommendation-card,
+.chart-container, .star-season-card {
+    container-type: inline-size;
+    container-name: card;
+}
+@container card (max-width: 220px) {
+    .kpi-card h3 { margin-bottom: var(--space-2); }
+}
+/* ملاحظة: هذه القاعدة كانت تُطبَّق مباشرة على .kpi-card (فتضع العنوان
+   والقيمة جنباً إلى جنب). بعد إضافة صف الاتجاه/الرسم المصغر (kpi-trend-row)
+   كعنصر ثالث شقيق داخل البطاقة (انظر 27-dashboard-trends.css)، نُقلت هذه
+   القاعدة إلى .kpi-main-row (العنوان+القيمة فقط) حتى يبقى صف الاتجاه دوماً
+   سطراً كاملاً منفصلاً أسفلهما بدل الانضمام كعنصر Flex ثالث بجانبهما. */
+@container card (min-width: 400px) {
+    .kpi-main-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+    .kpi-card h3 { margin-bottom: 0; }
+}
+
+/* ==========================================
+   2. بطاقات الخلايا المضغوطة — تتحول بناءً على عرض
+   حاوية الجدول الفعلية (Container Query)، وليس عرض
+   الشاشة، فتعمل بشكل صحيح أيضاً عندما يوضع الجدول داخل
+   عمود ضيق أو نافذة جانبية على شاشة كبيرة.
+   ========================================== */
+@container table-scroll (max-width: 768px) {
+    .table-wrapper table { min-width: 100% !important; }
+    .table-wrapper table, .table-wrapper thead, .table-wrapper tbody,
+    .table-wrapper th, .table-wrapper td, .table-wrapper tr { display: block; width: 100%; }
+    .table-wrapper thead tr { position: absolute; top: -9999px; left: -9999px; }
+
+    .table-wrapper tr {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--space-3);
+        background: var(--content-bg-color);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .table-wrapper td {
+        border: none;
+        padding: var(--space-2);
+        display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+        background: var(--bg-color);
+        border-radius: var(--radius-sm);
+        font-size: 0.85rem;
+        min-height: auto;
+    }
+
+    .table-wrapper td::before {
+        position: static; transform: none; width: auto;
+        font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-right: 0;
+    }
+
+    .table-wrapper td:nth-child(1) {
+        grid-column: 1 / -1;
+        flex-direction: row-reverse;
+        background: transparent;
+        padding: 0 var(--space-1) var(--space-2) var(--space-1);
+        margin-bottom: 2px;
+        border-bottom: 1px solid var(--border-color);
+        border-radius: 0;
+    }
+    .table-wrapper td:nth-child(1)::before { display: none; }
+    .table-wrapper td:nth-child(1) .mobile-only-id { margin-right: 0 !important; }
+    /* رقم الخلية هو المرجع الأساسي للفرز البصري السريع (البحث والفرز
+       الأساسيان بالتطبيق كلاهما "بالرقم")، فيستحق أعلى وزن بصري في رأس
+       البطاقة — أكبر حتى من شارة نسبة الصحة الملوّنة أسفله. */
+    .mobile-id-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    .mobile-id-number { font-size: 1.65rem; font-weight: 800; color: var(--header-color); line-height: 1; }
+
+    .table-wrapper td:nth-child(2) { display: none; }
+
+    .table-wrapper td.notes-cell {
+        grid-column: 1 / -1;
+        flex-direction: column; align-items: flex-start;
+        background: transparent; padding: var(--space-1);
+    }
+    .table-wrapper td.notes-cell pre {
+        text-align: right; width: 100%;
+        background: var(--bg-color) !important;
+        border: 1px dashed var(--border-color);
+        padding: var(--space-2); border-radius: var(--radius-sm);
+        font-size: 0.8rem; margin: var(--space-1) 0 0 0;
+        max-height: 45px; overflow-y: auto;
+    }
+    .notes-cell::before { display: block; }
+
+    .table-wrapper td:last-child {
+        grid-column: 1 / -1;
+        flex-direction: row; justify-content: space-between;
+        background: transparent;
+        border-top: 1px dashed var(--border-color);
+        padding: var(--space-2) 0 0 0;
+        margin-top: 2px; gap: var(--space-2); border-radius: 0;
+    }
+    .table-wrapper td:last-child::before { display: none; }
+
+    .table-wrapper td:last-child button {
+        flex: 1; padding: var(--space-2) 0; font-size: 1rem; margin: 0; border-radius: var(--radius-sm);
+        min-height: 42px;
+    }
+
+    .health-score { margin: 0; padding: 2px var(--space-2); font-size: 0.85rem; border-radius: var(--radius-sm); }
+}

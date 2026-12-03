@@ -1,0 +1,76 @@
+/* ==========================================
+   27. اتجاهات لوحة القيادة: رسوم مصغّرة (Sparklines) + شارات التغيّر
+   ========================================== */
+
+/* أداة عامة: تُخفي العنصر بصرياً مع إبقائه متاحاً بالكامل لقارئ الشاشة —
+   يعتمد عليها البديل الجدولي لكل رسم مصغّر (sparklines.js). */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.kpi-trend-row {
+    margin-top: var(--space-3);
+    /* ارتفاع أدنى محجوز مسبقاً: صف الاتجاه فارغ لحظة رسم البطاقة، ويُملأ
+       بعد وصول نتيجة الحساب غير المتزامن من Web Worker؛ الحجز يمنع أي
+       قفزة تخطيطية مفاجئة (CLS) لحظة ظهور المحتوى. */
+    min-height: 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center; /* انسجاماً مع text-align:center الموروث لبقية بطاقة kpi-card */
+    gap: var(--space-3);
+}
+
+.kpi-sparkline {
+    width: 100%;
+    max-width: 90px;
+    aspect-ratio: 5 / 2;
+    flex-shrink: 0;
+    line-height: 0; /* يمنع فراغاً إضافياً أسفل عنصر svg الداخلي */
+}
+.kpi-sparkline svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@container card (min-width: 400px) {
+    .kpi-sparkline { max-width: 120px; }
+}
+@container card (max-width: 220px) {
+    .kpi-sparkline { max-width: 56px; }
+}
+
+.kpi-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0; /* يتيح التقلّص فعلياً داخل flex حتى يعمل text-overflow:ellipsis */
+}
+/* الدلالة اللونية هنا مبنية على قطبية كل مقياس (أهو ارتفاعه إيجابي أم
+   سلبي؟) وليس على اتجاهه الرقمي وحده — انظر trend-badges.js. الأيقونة
+   المجاورة (▲/▼/—) تنقل الاتجاه الفعلي دوماً بصرف النظر عن اللون، حتى لا
+   يعتمد إدراك الاتجاه على اللون فقط (إمكانية الوصول لعمى الألوان). */
+.kpi-trend.good { color: var(--success-color); }
+.kpi-trend.bad { color: var(--danger-color); }
+.kpi-trend.flat { color: var(--text-muted); }
+
+.kpi-trend-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}

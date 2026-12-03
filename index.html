@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>إدارة المناحل المتقدمة (نسخة احترافية)</title>
+    
+<link rel="manifest" href="/manifest.json?v=2">
+<meta name="theme-color" content="#D97706">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المناحل">
+<meta name="msapplication-TileImage" content="/icon-256-windows.png?v=2">
+<meta name="msapplication-TileColor" content="#162237">
+    <!-- كل المكتبات (Firebase، Chart.js، Font Awesome) أصبحت الآن تُدار عبر npm -->
+    <!-- وتُستورد داخل ملفات src/*.js، ولم تعد تُحمّل عبر وسوم <script>/<link> من CDN. -->
+    <!-- التنسيقات: يجمعها Vite تلقائياً من src/css/main.css و src/main.js -->
+</head>
+<body>
+
+<div id="firebase-modal" class="cloud-sync-modal">
+    <div id="firebase-box">
+
+        <!-- شاشة الدخول الرئيسية -->
+        <div id="auth-login-view">
+            <h2 class="cs-title"><i class="fas fa-cloud"></i> مزامنة السحابة</h2>
+
+            <div class="cs-banner-wrap">
+                <img src="/images/cloud-sync-banner.jpg" alt="مزامنة سحابية آمنة" class="cs-banner-img">
+            </div>
+
+            <div id="firebase-status" class="cs-intro">
+                <p class="cs-intro-title">احصل على مزامنة تلقائية وآمنة</p>
+                <p class="cs-intro-sub">سجّل الدخول لحفظ بياناتك ومزامنتها بين جميع أجهزتك بسهولة.</p>
+            </div>
+
+            <div class="auth-buttons">
+                <button data-action="sign-in-google" class="cs-btn cs-btn-google">
+                    <i class="fab fa-google"></i> المتابعة باستخدام Google
+                </button>
+                <button data-action="sign-in-email" class="cs-btn cs-btn-email">
+                    <i class="fas fa-envelope"></i> الدخول بالبريد الإلكتروني
+                </button>
+
+                <div class="cs-divider"><span>أو</span></div>
+
+                <button data-action="sign-up-email" class="cs-link-btn cs-link-create">
+                    <i class="fas fa-user-plus"></i> ليس لديك حساب؟ إنشاء حساب جديد
+                </button>
+                <button data-action="skip-login" class="cs-link-btn cs-link-skip">
+                    <i class="fas fa-forward"></i> تخطي الآن واستخدام محلياً
+                </button>
+            </div>
+        </div>
+
+        <!-- شاشة انتظار تفعيل البريد (لحماية الحساب من الحسابات الوهمية) -->
+        <div id="auth-verify-view" style="display:none;">
+            <div class="cs-verify-icon"><i class="fas fa-envelope-open-text"></i></div>
+            <h2 class="cs-title cs-title-sm">تفعيل الحساب مطلوب</h2>
+            <p class="cs-intro-sub">
+                أرسلنا رابط تفعيل إلى<br>
+                <strong id="verify-email-display">-</strong>
+            </p>
+            <p class="cs-verify-note">
+                <i class="fas fa-shield-alt"></i>
+                هذه الخطوة تحمي حسابك وتتأكد أن البريد حقيقي يعود لك فعلاً، حتى لا تُستخدم بيانات وهمية للمزامنة السحابية.
+            </p>
+
+            <div id="verify-status-msg" class="cs-verify-status"></div>
+
+            <div class="auth-buttons">
+                <button data-action="check-verification" class="cs-btn cs-btn-email">
+                    <i class="fas fa-sync"></i> لقد فعّلت، تحقق الآن
+                </button>
+                <button data-action="resend-verification" id="resend-verification-btn" class="cs-link-btn cs-link-create">
+                    <i class="fas fa-paper-plane"></i> <span id="resend-verification-text">إعادة إرسال رابط التفعيل</span>
+                </button>
+
+                <div class="cs-divider"><span>أو</span></div>
+
+                <button data-action="continue-locally-unverified" class="cs-link-btn cs-link-skip">
+                    <i class="fas fa-forward"></i> المتابعة محلياً بدون مزامنة الآن
+                </button>
+                <button data-action="use-different-account" class="cs-link-btn cs-link-signout">
+                    <i class="fas fa-right-from-bracket"></i> استخدام حساب آخر / بريد خاطئ؟
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="main-content-wrapper" id="main-app-content">
+    <div class="sidebar" id="main-sidebar">
+        <div class="sidebar-header">
+            <button class="menu-toggle-btn" data-action="toggle-sidebar" aria-label="فتح القائمة الجانبية"><i class="fas fa-bars" aria-hidden="true"></i></button>
+            <h2><i class="fas fa-box-archive"></i> <span class="sidebar-text">إدارة المناحل</span></h2>
+        </div>
+        <div class="sidebar-main">
+            <div class="menu-group">
+                <button type="button" class="menu-group-header" data-action="toggle-menu"><i class="fas fa-map-marker-alt"></i> <span class="sidebar-text">المواقع</span></button>
+                <div class="menu-group-content" id="sites-menu-content"></div>
+            </div>
+            <div class="menu-group">
+                <button type="button" class="menu-group-header" data-action="toggle-menu"><i class="fas fa-chart-pie"></i> <span class="sidebar-text">التحليلات</span></button>
+                <div class="menu-group-content">
+                    <button class="menu-button" data-action="show-main-tab" data-tab="analysis-tab"><i class="fas fa-search"></i> <span class="sidebar-text">تحليل متقدم</span></button>
+                    <button class="menu-button" data-action="show-global-stats"><i class="fas fa-globe"></i> <span class="sidebar-text">إحصائيات شاملة</span></button>
+                    <button class="menu-button" data-action="show-site-comparison"><i class="fas fa-balance-scale"></i> <span class="sidebar-text">مقارنة المواقع</span></button>
+                </div>
+            </div>
+            <div class="menu-group">
+                <button type="button" class="menu-group-header" data-action="toggle-menu"><i class="fas fa-database"></i> <span class="sidebar-text">البيانات</span></button>
+                <div class="menu-group-content">
+                    <button class="menu-button" data-action="import-data"><i class="fas fa-file-import"></i> <span class="sidebar-text">استيراد بيانات</span></button>
+                    <button class="menu-button" data-action="export-data"><i class="fas fa-file-export"></i> <span class="sidebar-text">تصدير بيانات</span></button>
+                </div>
+            </div>
+            <div class="menu-group">
+                <button type="button" class="menu-group-header" data-action="toggle-menu"><i class="fas fa-satellite-dish"></i> <span class="sidebar-text">التواصل</span></button>
+                <div class="menu-group-content">
+                    <button class="menu-button" data-action="open-honeycom"><i class="fas fa-paper-plane"></i> <span class="sidebar-text">خلية التواصل</span></button>
+                </div>
+            </div>
+        </div>
+        <div class="sidebar-footer">
+             <button class="menu-button" data-action="show-main-tab" data-tab="settings-tab">
+                 <i class="fas fa-cog"></i> <span class="sidebar-text">الإعدادات</span>
+             </button>
+             
+             <button class="menu-button" data-action="show-firebase-auth">
+                 <i class="fas fa-cloud"></i> <span class="sidebar-text">المزامنة</span>
+             </button>
+             
+             <button class="menu-button" data-action="confirm-sign-out" style="color: var(--danger-color);">
+                 <i class="fas fa-sign-out-alt"></i> <span class="sidebar-text">خروج</span>
+             </button>
+        </div>
+    </div> <div id="mobile-sidebar-overlay" class="sidebar-overlay" data-action="toggle-mobile-sidebar"></div>
+
+    <nav id="bottom-nav" class="bottom-nav-bar">
+        <button class="bottom-nav-btn active" data-action="switch-mobile-tab" data-tab="dashboard-tab">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>الرئيسية</span>
+        </button>
+        <button class="bottom-nav-btn" data-action="switch-mobile-tab" data-tab="hives-tab">
+            <i class="fas fa-edit"></i>
+            <span>الخلايا</span>
+        </button>
+        <button class="bottom-nav-btn star-feature" data-action="switch-mobile-tab" data-tab="stars-tab">
+            <i class="fas fa-star"></i>
+            <span>النجوم</span>
+        </button>
+        <button class="bottom-nav-btn" data-action="switch-mobile-tab" data-tab="analysis-tab">
+            <i class="fas fa-chart-line"></i>
+            <span>التحليل</span>
+        </button>
+        <button class="bottom-nav-btn" data-action="toggle-mobile-sidebar">
+            <i class="fas fa-bars"></i>
+            <span>المزيد</span>
+        </button>
+    </nav>
+    
+    <div class="content-area">
+        <div class="container">
+            <h1 id="active-location-title" style="text-align: center; margin-top: 0;"></h1>
+
+            <div id="standard-view-wrapper">
+                <div class="main-tabs">
+                    <button class="tab-button active" data-action="show-main-tab" data-tab="dashboard-tab"><i class="fas fa-tachometer-alt"></i> لوحة المعلومات</button>
+                    <button class="tab-button" data-action="show-main-tab" data-tab="hives-tab"><i class="fas fa-edit"></i> قائمة الخلايا والإدخال</button>
+                    <button class="tab-button star-feature" id="stars-menu-btn" data-action="show-main-tab" data-tab="stars-tab"><i class="fas fa-star"></i> النجوم الفلكية</button>
+                    <button class="tab-button" id="analysis-menu-btn" data-action="show-main-tab" data-tab="analysis-tab"><i class="fas fa-chart-line"></i> التحليلات المتقدمة</button>
+                    <button class="tab-button" id="settings-menu-btn" data-action="show-main-tab" data-tab="settings-tab"><i class="fas fa-cog"></i> الإعدادات</button>
+                </div>
+
+                <div id="dashboard-tab" class="tab-content active">
+                    <div id="sync-status-indicator" class="auth-status signed-out" style="margin-bottom: 20px; display: none;">
+                        <i class="fas fa-cloud"></i> <span id="sync-status-text">جاري المزامنة...</span>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-main-row">
+                                <h3>إجمالي الخلايا</h3>
+                                <div id="db-total-hives" class="kpi-value">0</div>
+                            </div>
+                            <div class="kpi-trend-row" data-trend-slot="total"></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-main-row">
+                                <h3>متوسط الإطارات</h3>
+                                <div id="db-avg-frames" class="kpi-value">0</div>
+                            </div>
+                            <div class="kpi-trend-row" data-trend-slot="avgFrames"></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-main-row">
+                                <h3 id="db-strong-label">خلايا قوية (7 إطارات فأكثر)</h3>
+                                <div id="db-strong-hives" class="kpi-value strong">0%</div>
+                            </div>
+                            <div class="kpi-trend-row" data-trend-slot="strongPct"></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-main-row">
+                                <h3 id="db-weak-label">خلايا ضعيفة (3 إطارات فأقل)</h3>
+                                <div id="db-weak-hives" class="kpi-value weak">0%</div>
+                            </div>
+                            <div class="kpi-trend-row" data-trend-slot="weakPct"></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-main-row">
+                                <h3>مشاكل الملكات</h3>
+                                <div id="db-queen-issues" class="kpi-value weak">0%</div>
+                            </div>
+                            <div class="kpi-trend-row" data-trend-slot="queenIssuePct"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="site-recommendations-container" class="recommendation-feature" style="margin-top: 20px;">
+                        <h3><i class="fas fa-robot"></i> المستشار الذكي</h3>
+                        <div id="site-recommendations-list"></div>
+                    </div>
+
+                    <div class="dashboard-grid" style="margin-top: 20px;">
+                        <div class="chart-container">
+                            <h3>توزيع حالة الملكات</h3>
+                            <div class="pie-chart" id="queen-pie-chart"><div class="pie-chart-inner"></div></div>
+                            <ul class="chart-legend">
+                                <li><span class="legend-color" style="background:var(--success-color);"></span>ملكة</li>
+                                <li><span class="legend-color" style="background:var(--warning-color);"></span>بدون ملكة</li>
+                                <li><span class="legend-color" style="background:var(--danger-color);"></span>مكذبة</li>
+                            </ul>
+                        </div>
+                        <div class="todo-container">
+                            <h3><i class="fas fa-tasks"></i> قائمة المهام للموقع</h3>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="text" id="todo-input" placeholder="أضف مهمة جديدة...">
+                                <button data-action="add-task">إضافة</button>
+                            </div>
+                            <ul id="todo-list"></ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="hives-tab" class="tab-content">
+                    <div class="quick-actions-container">
+                        <h2>إضافة / تعديل خلية</h2>
+                        <div>
+                           <button data-action="refresh-ui" style="background-color: var(--info-color);" title="تحديث البيانات يدوياً"><i class="fas fa-sync-alt"></i> تحديث</button>
+                           <button id="quick-actions-btn" data-action="toggle-quick-actions-menu">إجراءات سريعة <i class="fas fa-chevron-down"></i></button>
+                        </div>
+                        <div id="quick-actions-menu">
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="1" data-message="تم إضافة شمع اساس." data-stock-type="frames" data-stock="0"><i class="fas fa-plus" style="color:var(--success-color);"></i> +شمع اساس (فوري)</button>
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="1" data-message="تم إضافة إطار ممطوط." data-stock-type="frames" data-stock="0"><i class="fas fa-plus" style="color:var(--success-color);"></i> +ممطوط (فوري)</button>
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="1" data-message="تم إضافة إطار حلب." data-stock-type="frames" data-stock="0"><i class="fas fa-plus" style="color:var(--success-color);"></i> +حلب (فوري)</button>
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="1" data-message="تم إضافة إطار عسل." data-stock-type="honey" data-stock="1"><i class="fas fa-plus" style="color:var(--success-color);"></i> +عسل (فوري)</button>
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="1" data-message="تم إضافة إطار كرس." data-stock-type="pollen" data-stock="1"><i class="fas fa-plus" style="color:var(--success-color);"></i> +كرس (فوري)</button>
+                            <hr style="margin: 2px 0; border-color: var(--border-color);">
+                            <button type="button" class="quick-action-item" data-action="add-review-task" data-label="شمع اساس" data-frames="0"><i class="fas fa-flag" style="color:var(--info-color);"></i> علم لوضع شمع أساس</button>
+                            <button type="button" class="quick-action-item" data-action="add-review-task" data-label="تقسيم" data-frames="0"><i class="fas fa-cut" style="color:var(--warning-color);"></i> علم للتقسيم</button>
+                            <hr style="margin: 2px 0; border-color: var(--border-color);">
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="-1" data-message="تم سحب إطار شمع اساس." data-stock-type="frames" data-stock="0"><i class="fas fa-minus" style="color:var(--danger-color);"></i> -شمع اساس (فوري)</button>
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="-1" data-message="تم سحب إطار ممطوط." data-stock-type="frames" data-stock="0"><i class="fas fa-minus" style="color:var(--danger-color);"></i> -ممطوط (فوري)</button>
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="-1" data-message="تم سحب إطار حلب." data-stock-type="frames" data-stock="0"><i class="fas fa-minus" style="color:var(--danger-color);"></i> -حلب (فوري)</button>
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="-1" data-message="تم سحب إطار عسل." data-stock-type="honey" data-stock="-1"><i class="fas fa-minus" style="color:var(--danger-color);"></i> -عسل (فوري)</button>
+                            <button type="button" class="quick-action-item" data-action="quick-action" data-frames="-1" data-message="تم سحب إطار كرس." data-stock-type="pollen" data-stock="-1"><i class="fas fa-minus" style="color:var(--danger-color);"></i> -كرس (فوري)</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-tabs">
+                        <button class="form-tab-button active" data-action="show-form-tab" data-tab="main-info"><i class="fas fa-home"></i> معلومات أساسية</button>
+                        <button class="form-tab-button" data-action="show-form-tab" data-tab="queen-info"><i class="fas fa-chess-queen"></i> بيانات الملكة</button>
+                        <button class="form-tab-button" data-action="show-form-tab" data-tab="storage-info"><i class="fas fa-archive"></i> المخزون</button>
+                    </div>
+
+                    <div id="main-info-form" class="form-tab-content active">
+                        <div class="form-grid">
+                            <div><label for="hive-id">رقم الخلية:</label><input type="number" id="hive-id" placeholder="123" min="1"></div>
+                            
+                            <div>
+                                <label for="frames">عدد الإطارات:</label>
+                                <div class="input-group">
+                                    <button type="button" data-action="change-value" data-target="frames" data-delta="-1">-</button>
+                                    <input type="number" id="frames" min="1" max="10" value="5">
+                                    <button type="button" data-action="change-value" data-target="frames" data-delta="1">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="queen-info-form" class="form-tab-content">
+                        <div class="form-grid">
+                            <div><label for="queen-status">حالة الملكة:</label><select id="queen-status"><option value="ملكة">بها ملكة</option><option value="بدون ملكة">بدون ملكة</option><option value="مكذبة">مكذبة</option></select></div>
+                            <div><label for="queen-year">سنة الملكة:</label><input type="number" id="queen-year" placeholder="2024" min="2020"></div>
+                            <div><label for="queen-marked">هل الملكة معلمة؟</label><select id="queen-marked"><option value="لا">لا</option><option value="نعم">نعم</option></select></div>
+                        </div>
+                    </div>
+                    <div id="storage-info-form" class="form-tab-content">
+                         <div class="form-grid">
+                            <div>
+                                <label for="honey-frames">إطارات عسل مختوم:</label>
+                                <div class="input-group">
+                                    <button type="button" data-action="change-value" data-target="honey-frames" data-delta="-1">-</button>
+                                    <input type="number" id="honey-frames" min="0" placeholder="فارغ = طبيعي">
+                                    <button type="button" data-action="change-value" data-target="honey-frames" data-delta="1">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="pollen-frames">إطارات كرس (خبز النحل):</label>
+                                <div class="input-group">
+                                    <button type="button" data-action="change-value" data-target="pollen-frames" data-delta="-1">-</button>
+                                    <input type="number" id="pollen-frames" min="0" placeholder="فارغ = طبيعي">
+                                    <button type="button" data-action="change-value" data-target="pollen-frames" data-delta="1">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px;"><label for="notes">إضافة ملاحظة جديدة (سيتم حفظها مع التاريخ):</label><textarea id="notes" rows="3" placeholder="مثال: تم إضافة إطار حضنة"></textarea></div>
+                    <button data-action="save-hive"><i class="fas fa-save"></i> إضافة سجل فحص جديد</button>
+                    <hr>
+                    <h2><i class="fas fa-archive"></i> قائمة الخلايا (آخر فحص)</h2>
+                    <div class="hive-list-controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+                        <input type="text" id="hive-filter-input" placeholder="🔎 بحث بالرقم أو في الملاحظات...">
+                        <div class="quick-filters" id="quick-filters-container">
+                            <button class="filter-btn" data-action="sort-table" data-col="0"><i class="fas fa-sort-numeric-down"></i> فرز برقم الخلية</button>
+                            <button class="filter-btn" data-action="sort-table" data-col="1"><i class="fas fa-sort-amount-down"></i> فرز بعدد الإطارات</button>
+                            <button class="filter-btn" data-action="stock-filter" data-filter="has-honey" aria-pressed="false">🍯 فيها إطارات عسل</button>
+                            <button class="filter-btn" data-action="stock-filter" data-filter="has-pollen" aria-pressed="false">🌼 فيها إطارات كرس</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-hives" title="تحديد الكل"></th>
+                                    <th class="sortable"><button type="button" class="th-sort-btn" data-action="sort-table" data-col="0">الرقم</button></th>
+                                    <th class="sortable"><button type="button" class="th-sort-btn" data-action="sort-table" data-col="1">الإطارات</button></th>
+                                    <th class="sortable"><button type="button" class="th-sort-btn" data-action="sort-table" data-col="2">صحة الخلية</button></th>
+                                    <th class="sortable"><button type="button" class="th-sort-btn" data-action="sort-table" data-col="3">حالة الملكة</button></th>
+                                    <th class="sortable"><button type="button" class="th-sort-btn" data-action="sort-table" data-col="4">المخزون</button></th>
+                                    <th>آخر ملاحظة</th>
+                                    <th>إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hives-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="stars-tab" class="tab-content">
+                    <h2><i class="fas fa-star"></i> النجوم الفلكية والمواسم النحلية</h2>
+                    <div id="star-calculator-content"></div>
+                </div>
+
+                <div id="analysis-tab" class="tab-content">
+                    <h2><i class="fas fa-chart-line"></i> التحليلات المتقدمة (لخلية واحدة)</h2>
+                    <div class="analysis-grid">
+                        <div class="chart-section">
+                            <div style="margin-bottom: 15px;">
+                                <label for="hive-analysis-selector" style="font-weight: bold;">اختر خلية لعرض سجلها التاريخي:</label>
+                                <select id="hive-analysis-selector" data-action="update-analysis-charts"></select>
+                            </div>
+                            <div class="main-tabs" style="border-bottom: none;">
+                                <button class="tab-button active" data-action="show-chart" data-chart="frames-trend">قوة الخلية</button>
+                                <button class="tab-button" data-action="show-chart" data-chart="health-trend">درجة الصحة</button>
+                                <button class="tab-button" data-action="show-chart" data-chart="queen-age">عمر الملكة vs الإطارات</button>
+                            </div>
+                            <div id="frames-trend-chart" class="chart-wrapper active-chart"><canvas id="framesTrendCanvas" role="img" aria-label="مخطط خطي لتطور قوة الخلية بعدد الإطارات عبر الزمن"></canvas><div id="framesTrendTable"></div></div>
+                            <div id="health-trend-chart" class="chart-wrapper"><canvas id="healthTrendCanvas" role="img" aria-label="مخطط خطي لتطور درجة صحة الخلية عبر الزمن"></canvas><div id="healthTrendTable"></div></div>
+                            <div id="queen-age-chart" class="chart-wrapper"><canvas id="queenAgeCanvas" role="img" aria-label="مخطط انتشاري للعلاقة بين عمر الملكة وقوة الخلية"></canvas><div id="queenAgeTable"></div></div>
+                        </div>
+                        <div class="recommendations-section">
+                            <h3><i class="fas fa-robot"></i> المستشار الذكي (لخلية محددة)</h3>
+                            <div id="recommendations-list"><p style="text-align: center; color: var(--text-color);">جاري تحليل البيانات...</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settings-tab" class="tab-content">
+                    <h2><i class="fas fa-cog"></i> إعدادات التطبيق</h2>
+                    <p class="settings-lead">اضغط على علامة <b>؟</b> بجانب أي إعداد لتعرف وظيفته.</p>
+                    <nav class="settings-nav" role="tablist" aria-label="أقسام الإعدادات">
+                        <button type="button" class="settings-nav-btn active" role="tab" aria-selected="true" data-action="show-settings-section" data-section="general"><i class="fas fa-sliders-h"></i> المظهر والميزات</button>
+                        <button type="button" class="settings-nav-btn" role="tab" aria-selected="false" data-action="show-settings-section" data-section="advisor"><i class="fas fa-robot"></i> المستشار الذكي</button>
+                        <button type="button" class="settings-nav-btn" role="tab" aria-selected="false" data-action="show-settings-section" data-section="account"><i class="fas fa-user-shield"></i> الحساب والبيانات</button>
+                    </nav>
+
+                    <section class="settings-section active" data-section="general" role="tabpanel">
+                        <div class="settings-card">
+                            <h3 class="settings-card-title"><i class="fas fa-palette"></i> المظهر<button type="button" class="help-tip" data-action="toggle-help" data-help="يتحكم بشكل التطبيق وألوانه ويُحفظ اختيارك على هذا الجهاز." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></h3>
+                            <div class="setting-row">
+                                <div class="setting-text"><i class="fas fa-moon" aria-hidden="true"></i><label for="theme-checkbox">الوضع الليلي</label><button type="button" class="help-tip" data-action="toggle-help" data-help="يحوّل التطبيق إلى خلفية داكنة مريحة للعين في الإضاءة المنخفضة أو داخل المنحل. يُحفظ اختيارك ويُطبَّق كل مرة تفتح فيها التطبيق، ويشمل الرسوم البيانية أيضاً." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="theme-checkbox" data-action="toggle-theme"><span class="slider"></span></label>
+                            </div>
+                        </div><div class="settings-card">
+                            <h3 class="settings-card-title"><i class="fas fa-puzzle-piece"></i> الميزات الإضافية<button type="button" class="help-tip" data-action="toggle-help" data-help="ميزات اختيارية يمكنك إظهارها أو إخفاؤها لتبقى الواجهة بسيطة. إخفاؤها لا يحذف أي بيانات." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></h3>
+                            <div class="setting-row">
+                                <div class="setting-text"><i class="fas fa-star" aria-hidden="true"></i><label for="stars-feature-checkbox">النجوم الفلكية</label><button type="button" class="help-tip" data-action="toggle-help" data-help="يُظهر تبويب النجوم والتقويم الفلكي الموسمي (الشبط، العقارب، الثريا، سهيل، الوسم) مع نصائح العمل لكل موسم. إيقافه يخفي هذه العناصر فقط." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="stars-feature-checkbox" data-action="toggle-stars-feature"><span class="slider"></span></label>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section" data-section="advisor" role="tabpanel">
+                        <div class="settings-card">
+                            <h3 class="settings-card-title"><i class="fas fa-robot"></i> المستشار الذكي<button type="button" class="help-tip" data-action="toggle-help" data-help="يحلّل سجلات فحصك (الإطارات والملكة والملاحظات) ويعرض توصيات لكل خلية ولكل موقع، ويستطيع تنفيذ الإجراء وتوثيقه بنقرة. البداية بالأسلوب الجاهز ثم عدّل ما تشاء." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></h3>
+                            <div class="setting-row">
+                                <div class="setting-text"><i class="fas fa-power-off" aria-hidden="true"></i><label for="recs-feature-checkbox">تفعيل المستشار الذكي</label><button type="button" class="help-tip" data-action="toggle-help" data-help="إيقافه يخفي التوصيات وإعداداتها من التطبيق ولا يحذف أي بيانات. المهام التلقائية تتبع إعدادها الخاص." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-feature-checkbox" checked data-action="toggle-recs-feature"><span class="slider"></span></label>
+                            </div><div id="recs-advanced-settings" class="recs-panel recommendation-feature">
+                            <div id="recs-summary" class="recs-summary"></div>
+
+                            <h4 class="recs-step"><span class="recs-step-num">1</span> اختر أسلوب المستشار<button type="button" class="help-tip" data-action="toggle-help" data-help="الأسلوب الجاهز يضبط دفعة واحدة: نمط العرض والقواعد المفعّلة وحدود الضعف والقوة. لا يغيّر مواعيد المتابعة ولا التنبيهات. أي تعديل يدوي بعده يحوّل الأسلوب إلى «مخصص»." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></h4>
+                            <div class="recs-presets">
+                                <button type="button" class="recs-preset-btn" data-action="apply-recs-preset" data-preset="simple" aria-pressed="false"><span class="recs-preset-title">🌱 مبسّط</span><span class="recs-preset-desc">الطوارئ فقط وبدون مهام تلقائية. مناسب للمبتدئ.</span></button>
+                                <button type="button" class="recs-preset-btn" data-action="apply-recs-preset" data-preset="balanced" aria-pressed="false"><span class="recs-preset-title">⚖️ متوازن<span class="recs-badge">موصى به</span></span><span class="recs-preset-desc">كل التوصيات مع مهام متابعة تلقائية.</span></button>
+                                <button type="button" class="recs-preset-btn" data-action="apply-recs-preset" data-preset="expert" aria-pressed="false"><span class="recs-preset-title">🔬 متقدّم</span><span class="recs-preset-desc">حساسية أعلى: تنبيه مبكر للضعف وبداية الأوبئة.</span></button>
+                            </div>
+
+                            <h4 class="recs-step"><span class="recs-step-num">2</span> ماذا يراقب المستشار؟<button type="button" class="help-tip" data-action="toggle-help" data-help="القواعد هي أنواع الحالات التي يبحث عنها المستشار في سجلاتك. أوقف أي قاعدة لا تهمك فلا تظهر توصياتها ولا تُنشأ مهامها التلقائية المرتبطة بها." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></h4>
+                            <details class="recs-group" open>
+                                <summary><i class="fas fa-eye"></i> القواعد والتوصيات</summary>
+                                <div class="recs-group-body">
+                                    <div class="setting-row">
+                                <div class="setting-text"><label for="recs-mode-select">ما الذي يظهر في التوصيات؟</label><button type="button" class="help-tip" data-action="toggle-help" data-help="«كل التوصيات» يعرض الحالات العاجلة والاقتراحات الاستراتيجية (القطف، الملكات النخبة، الموازنة). «الطوارئ والتحذيرات فقط» يعرض ما يحتاج تدخلاً قريباً ويخفي الباقي." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <select class="recs-input" id="recs-mode-select" data-action="update-recs-config"><option value="all">كل التوصيات</option><option value="critical">الطوارئ والتحذيرات فقط</option></select>
+                            </div><div class="recs-sub">👑 الملكة</div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-queen">حالة الملكة</label><button type="button" class="help-tip" data-action="toggle-help" data-help="عند تسجيل الخلية «بدون ملكة» أو «مكذبة» تظهر بطاقة طوارئ، وتُجدول مهام فحص بيوت الطوارئ أو تلقيح الملكة أو معالجة التكذيب." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-queen" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-replacement">تجديد الملكات</label><button type="button" class="help-tip" data-action="toggle-help" data-help="يقيّم أداء الملكة من عمرها وقوة الخلية واتجاه نموها. إذا نزل التقييم عن 50% يقترح استبدالها بملكة فتية. يتأثر بعمر الملكة في الخيارات المتقدمة." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-replacement" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="recs-sub">🩺 الصحة</div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-varroa">الأمراض والفاروا</label><button type="button" class="help-tip" data-action="toggle-help" data-help="يبحث في ملاحظة آخر فحص عن كلمات مثل «فاروا» و«مرض» و«تكلس» فيعرض تنبيه علاج، وبعد تسجيل العلاج يجدول فحص التساقط وإزالة الشرائط." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-varroa" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-epidemic">انتشار المرض بين الخلايا</label><button type="button" class="help-tip" data-action="toggle-help" data-help="إذا ظهر مرض أو فاروا في عدة خلايا من الموقع خلال 14 يوماً يعرض إنذار مكافحة جماعية. عدد الخلايا المطلوب يُضبط من الخيارات المتقدمة، والخلايا التي سُجّل علاجها تُستثنى." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-epidemic" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-collapse">تراجع قوة الخلية</label><button type="button" class="help-tip" data-action="toggle-help" data-help="إذا نقصت إطارات الخلية في ثلاثة فحوص متتالية ينبّهك لفحص الأسباب المحتملة: سرقة أو دبور أو ملكة فاشلة." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-collapse" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-behavior">طباعة النحل العدوانية</label><button type="button" class="help-tip" data-action="toggle-help" data-help="إذا وصفتَ النحل في ملاحظاتك بـ«شرس» أو «هجوم» يقترح التفكير في تحسين السلالة تدريجياً." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-behavior" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="recs-sub">🍯 الغذاء</div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-feeding">جدولة التغذية تلقائياً</label><button type="button" class="help-tip" data-action="toggle-help" data-help="عند حفظ فحص تذكر فيه ملاحظاتك التغذية (تغذية، محلول، عجينة) تُنشأ مهمة متابعة للتغذية. لا يتأثر بمخزون العسل أو الكرس. يعمل فقط عندما تكون «المهام التلقائية» مفعّلة." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-feeding" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-food">وفرة المرعى</label><button type="button" class="help-tip" data-action="toggle-help" data-help="إذا كان متوسط العسل المسجّل في الموقع مرتفعاً (فيض) يقترح تركيب العاسلات. لا تظهر أي تنبيهات لقلة المخزون أو لغياب تسجيله." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-food" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="recs-sub">📈 الإنتاج والتنظيم</div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-swarm">خطر التطريد</label><button type="button" class="help-tip" data-action="toggle-help" data-help="ينبّهك إذا كانت الخلية قوية وملكتها ليست جديدة، ويقترح توسعة أو تقسيماً، ويجدول مهمة منع التطريد. يمكن حصره بموسم الربيع من الخطوة 3." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-swarm" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-economic">الجاهزية للقطف والملكات النخبة</label><button type="button" class="help-tip" data-action="toggle-help" data-help="يعرض إشارات إيجابية: خلية جاهزة لقطف العسل (قوية وفيها عسل وكرس كافٍ) أو ملكة ممتازة تصلح للتربية منها." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-economic" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-balance">موازنة الخلايا</label><button type="button" class="help-tip" data-action="toggle-help" data-help="عند وجود خلية قوية واحدة أو أكثر مع خلية ضعيفة واحدة أو أكثر يقترح نقل إطار حضنة مغلق من القوية إلى الضعيفة (زوجاً بزوج) بعد أن تُضغط الضعيفة أولاً، وبعد أن تنقل الإطار فعلياً توثّقه بزر «تم النقل» فيُسجَّل -1 للمانحة و+1 للمستلمة." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-balance" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-squeeze">ضغط الخلايا وانكماش السدر</label><button type="button" class="help-tip" data-action="toggle-help" data-help="عند وجود خلية ضعيفة وأخرى قوية يوصي بضغط الضعيفة أولاً (رفع البراويز الزائدة) قبل أي دعم. وفي موسم السدر (أشهر 10 إلى 12) يعدّ تراجع الخلية (مثل 8 إلى 4 أو 5 إلى 3 أو أقل) انكماشاً موسمياً طبيعياً فيوصي بضغطها على قدر نحلها ويوقف سحب إطارات الدعم من الخلايا القوية." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-squeeze" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-rule-stall">ركود الخلية القوية</label><button type="button" class="help-tip" data-action="toggle-help" data-help="في موسم التوسعة، إذا كانت خلية قوية متوقفة عن النمو بينما نمت بقية خلايا الموقع، ينبّهك لفحص الملكة وحجز الحضنة. لا تظهر للخلايا القوية توصيات بديهية أخرى." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-rule-stall" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div>
+                                </div>
+                            </details>
+
+                            <h4 class="recs-step"><span class="recs-step-num">3</span> خصّص حسب منحلك<button type="button" class="help-tip" data-action="toggle-help" data-help="ضبط دقيق لحدود المستشار ومهامه وتنبيهاته بما يناسب منحلك وموسمك. الأقسام التالية مطوية، افتح ما تحتاجه فقط." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></h4>
+                            <details class="recs-group">
+                                <summary><i class="fas fa-ruler-combined"></i> حدود الضعف والقوة<button type="button" class="help-tip" data-action="toggle-help" data-help="هذه الأرقام تحدد معنى «ضعيفة» و«قوية» في كل التطبيق: الجدول والإحصاءات والتوصيات والمهام التلقائية معاً." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></summary>
+                                <div class="recs-group-body">
+                                    <div class="setting-row">
+                                <div class="setting-text"><label for="recs-weak-frames">تعتبر الخلية ضعيفة إذا كانت إطاراتها (فأقل)</label><button type="button" class="help-tip" data-action="toggle-help" data-help="الخلية التي تساوي إطاراتها هذا الرقم أو تقل عنه تُعدّ ضعيفة: يظهر ذلك في لون الجدول والإحصاءات وخطة الموازنة. مثال: 3 يعني أن الخلية ذات 3 إطارات ضعيفة." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-weak-frames" min="1" max="5" step="1" value="3" data-action="update-recs-config">
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-swarm-threshold">تعتبر الخلية قوية من (إطار)</label><button type="button" class="help-tip" data-action="toggle-help" data-help="الخلية التي تبلغ هذا العدد من الإطارات فأكثر تُعدّ قوية: تُلوَّن في الجدول، وتدخل إنذار التطريد، وتُعدّ مانحة في خطة الموازنة." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-swarm-threshold" min="5" max="10" step="1" value="7" data-action="update-recs-config">
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-swarm-season-checkbox">إنذار التطريد في الربيع فقط</label><button type="button" class="help-tip" data-action="toggle-help" data-help="عند تفعيله لا يظهر إنذار التطريد ولا مهمته التلقائية إلا في موسم التوسعة الربيعية. أوقفه إذا كان التطريد في منطقتك يحدث في أوقات أخرى." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-swarm-season-checkbox" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div>
+                                </div>
+                            </details>
+                            <details class="recs-group">
+                                <summary><i class="fas fa-calendar-check"></i> المهام التلقائية ومواعيدها<button type="button" class="help-tip" data-action="toggle-help" data-help="المهام التلقائية هي مهام متابعة ينشئها النظام بعد الفحص بتواريخ محسوبة، ويمكنك إنهاؤها وتوثيقها بنقرة." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></summary>
+                                <div class="recs-group-body">
+                                    <div class="setting-row">
+                                <div class="setting-text"><label for="recs-auto-tasks-checkbox">إنشاء مهام المتابعة تلقائياً بعد كل فحص</label><button type="button" class="help-tip" data-action="toggle-help" data-help="بعد حفظ كل فحص يحلل النظام حالة الخلية وملاحظاتك وينشئ مهام متابعة بتواريخها (مثل فحص التساقط بعد العلاج)، وتنفّذ المهمة وتوثّقها بزر واحد. إيقافه لا يمنعك من جدولة التوصيات يدوياً." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-auto-tasks-checkbox" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="recs-sub">بعد كم يوماً من الفحص؟<button type="button" class="help-tip" data-action="toggle-help" data-help="تحدد هذه الأرقام موعد استحقاق كل نوع من مهام المتابعة، سواء أنشأها النظام تلقائياً أو جدولتها من توصية." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-days-queenCheck">فحص قبول الملكة أو بيوت الطوارئ</label><button type="button" class="help-tip" data-action="toggle-help" data-help="المدة بين تسجيل الخلية «بدون ملكة» وموعد فحص بيوت الطوارئ أو قبول الملكة الجديدة." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-days-queenCheck" min="1" max="90" step="1" value="3" data-action="update-recs-config">
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-days-queenMating">التأكد من تلقيح الملكة العذراء</label><button type="button" class="help-tip" data-action="toggle-help" data-help="المدة قبل التأكد من أن الملكة العذراء لُقّحت وبدأت وضع البيض." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-days-queenMating" min="1" max="90" step="1" value="14" data-action="update-recs-config">
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-days-falseQueen">معالجة الخلية المكذبة</label><button type="button" class="help-tip" data-action="toggle-help" data-help="المدة بين رصد التكذيب وموعد نفض الخلية أو ضمها لخلية قوية." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-days-falseQueen" min="1" max="90" step="1" value="2" data-action="update-recs-config">
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-days-varroaCheck">فحص تساقط الفاروا بعد العلاج</label><button type="button" class="help-tip" data-action="toggle-help" data-help="المدة بين تسجيل الإصابة أو العلاج وموعد فحص تساقط الفاروا." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-days-varroaCheck" min="1" max="90" step="1" value="4" data-action="update-recs-config">
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-days-varroaRemoval">إزالة العلاج أو تكرار الدورة</label><button type="button" class="help-tip" data-action="toggle-help" data-help="المدة حتى نهاية الدورة العلاجية لإزالة الشرائط أو تكرار العلاج." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-days-varroaRemoval" min="1" max="90" step="1" value="21" data-action="update-recs-config">
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-days-feeding">دفعة التغذية</label><button type="button" class="help-tip" data-action="toggle-help" data-help="المدة بين ذكر التغذية في ملاحظات الفحص وموعد مهمة التغذية." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-days-feeding" min="1" max="90" step="1" value="4" data-action="update-recs-config">
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-days-swarm">فحص منع التطريد</label><button type="button" class="help-tip" data-action="toggle-help" data-help="المدة بين رصد خلية قوية وموعد فحصها وتوسيعها لمنع التطريد." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-days-swarm" min="1" max="90" step="1" value="5" data-action="update-recs-config">
+                            </div>
+                                </div>
+                            </details>
+                            <details class="recs-group">
+                                <summary><i class="fas fa-bell"></i> التنبيهات وساعات الهدوء<button type="button" class="help-tip" data-action="toggle-help" data-help="تتحكم بتنبيه المهام المستحقة: متى يظهر ولأي المواقع." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></summary>
+                                <div class="recs-group-body">
+                                    <div class="setting-row">
+                                <div class="setting-text"><label for="recs-due-alerts-checkbox">تنبيه المهام المستحقة</label><button type="button" class="help-tip" data-action="toggle-help" data-help="يعرض تنبيهاً واحداً يلخّص المهام التي حان موعدها أو تأخرت، عند فتح التطبيق ثم كل 30 دقيقة، دون تكرار نفس التنبيه." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-due-alerts-checkbox" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-due-all-sites-checkbox">تضمين كل المواقع</label><button type="button" class="help-tip" data-action="toggle-help" data-help="عند تفعيله يشمل التنبيه مهام كل مواقعك مع عدد المهام لكل موقع. عند إيقافه يشمل الموقع المفتوح حالياً فقط." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-due-all-sites-checkbox" checked data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-quiet-enabled-checkbox">ساعات الهدوء</label><button type="button" class="help-tip" data-action="toggle-help" data-help="عند تفعيله لا تظهر تنبيهات المهام خلال الفترة المحددة (مثلاً ليلاً). المهام نفسها تبقى محفوظة وتظهر في قائمة المهام." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <label class="toggle-switch"><input type="checkbox" id="recs-quiet-enabled-checkbox" data-action="update-recs-config"><span class="slider"></span></label>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label>الفترة: من الساعة — إلى الساعة</label><button type="button" class="help-tip" data-action="toggle-help" data-help="الفترة التي لا تظهر فيها التنبيهات. يمكن أن تمتد عبر منتصف الليل، مثل من 22:00 إلى 07:00." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <div class="recs-time-pair"><input type="time" id="recs-quiet-start" value="22:00" data-action="update-recs-config" aria-label="بداية ساعات الهدوء"><input type="time" id="recs-quiet-end" value="07:00" data-action="update-recs-config" aria-label="نهاية ساعات الهدوء"></div>
+                            </div>
+                                </div>
+                            </details>
+                            <details class="recs-group">
+                                <summary><i class="fas fa-flask"></i> خيارات متقدمة<button type="button" class="help-tip" data-action="toggle-help" data-help="إعدادات دقيقة لا تحتاج تغييرها عادةً." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></summary>
+                                <div class="recs-group-body">
+                                    <div class="setting-row">
+                                <div class="setting-text"><label for="recs-queen-age">عمر الملكة قبل التوصية بتجديدها (سنة)</label><button type="button" class="help-tip" data-action="toggle-help" data-help="العمر (من سنة تلقيح الملكة) الذي يبدأ بعده خصم 30% من تقييم كفاءتها. الملكات الأقدم أميل للتطريد وأقل إنتاجاً." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-queen-age" min="1" max="5" step="1" value="2" data-action="update-recs-config">
+                            </div><div class="setting-row">
+                                <div class="setting-text"><label for="recs-epidemic-min">عدد الخلايا المصابة لإنذار الوباء</label><button type="button" class="help-tip" data-action="toggle-help" data-help="أقل عدد من الخلايا ظهر فيها مرض أو فاروا خلال 14 يوماً ليطلق رادار الأوبئة إنذاراً للموقع كله. كلما قلّ الرقم كان الإنذار أسرع." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <input class="recs-input" type="number" id="recs-epidemic-min" min="1" max="20" step="1" value="3" data-action="update-recs-config">
+                            </div>
+                                </div>
+                            </details>
+
+                            <div style="margin-top: 14px; text-align: left;">
+                                <button type="button" data-action="reset-recs-config" style="background-color: #7f8c8d; font-size: 0.8rem; padding: 6px 12px;">
+                                    <i class="fas fa-undo"></i> استعادة الإعدادات الافتراضية
+                                </button>
+                                <button type="button" class="help-tip" data-action="toggle-help" data-help="يعيد كل إعدادات المستشار (الأسلوب والقواعد والحدود والمواعيد والتنبيهات) إلى القيم الافتراضية الموصى بها. لا يحذف أي بيانات أو مهام." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button>
+                            </div>
+                        </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section" data-section="account" role="tabpanel">
+                        <div class="settings-card">
+                            <h3 class="settings-card-title"><i class="fas fa-cloud"></i> المزامنة السحابية<button type="button" class="help-tip" data-action="toggle-help" data-help="تحفظ بياناتك على حسابك (Google أو بريد إلكتروني) فتصل إليها من أي جهاز وتبقى لك نسخة إن فُقد الجهاز. بدون تسجيل تبقى البيانات على هذا الجهاز فقط." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></h3>
+                            <div id="current-sync-status" class="auth-status signed-out" style="margin-bottom: 10px;">
+                                <p>الحالة: غير مسجل</p>
+                            </div>
+                            <button data-action="show-firebase-auth" style="background-color: var(--info-color);">
+                                <i class="fas fa-cloud-upload-alt"></i> إدارة المزامنة السحابية
+                            </button>
+                        </div><div class="settings-card">
+                            <h3 class="settings-card-title"><i class="fas fa-database"></i> النسخ الاحتياطي<button type="button" class="help-tip" data-action="toggle-help" data-help="احتفظ بنسخة من بياناتك خارج التطبيق أو انقلها إلى جهاز آخر." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></h3>
+                            <div class="setting-row">
+                                <div class="setting-text"><i class="fas fa-file-export" aria-hidden="true"></i>تصدير بياناتك<button type="button" class="help-tip" data-action="toggle-help" data-help="ينشئ نسخة احتياطية بصيغة JSON من كل مواقعك وخلاياك ومهامك وإعداداتك، لتنسخها أو تشاركها وتحفظها في مكان آمن." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <button type="button" data-action="export-data" style=""><i class="fas fa-file-export"></i> تصدير</button>
+                            </div><div class="setting-row">
+                                <div class="setting-text"><i class="fas fa-file-import" aria-hidden="true"></i>استيراد بيانات<button type="button" class="help-tip" data-action="toggle-help" data-help="يدمج ملف نسخة احتياطية مع بياناتك الحالية: يضيف السجلات الجديدة ويحدّث الإعدادات. لا يمكن التراجع عن هذا الإجراء، فصدّر نسخة قبله." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <button type="button" data-action="import-data" style="background-color: var(--info-color);"><i class="fas fa-file-import"></i> استيراد</button>
+                            </div>
+                        </div><div class="settings-card">
+                            <h3 class="settings-card-title"><i class="fas fa-life-ring"></i> الدعم<button type="button" class="help-tip" data-action="toggle-help" data-help="تواصل مباشر مع المطور." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></h3>
+                            <div class="setting-row">
+                                <div class="setting-text"><i class="fas fa-paper-plane" aria-hidden="true"></i>خلية التواصل<button type="button" class="help-tip" data-action="toggle-help" data-help="أرسل رسالة إلى المطور لاقتراح ميزة جديدة أو الإبلاغ عن مشكلة فنية." aria-label="ما وظيفة هذا الإعداد؟" aria-expanded="false">?</button></div>
+                                <button type="button" data-action="open-honeycom" style="background-color: var(--info-color);"><i class="fas fa-paper-plane"></i> إرسال رسالة</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <div id="global-stats-view" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2><i class="fas fa-chart-line"></i> عرض الرسوم البيانية المتطورة</h2>
+                    <button data-action="go-back-to-dashboard"><i class="fas fa-arrow-left"></i> العودة للوحة التحكم</button>
+                </div>
+                <div class="analysis-grid">
+                    <div class="chart-container"><h3>توزيع قوة الخلايا (الحالي)</h3><div class="chart-wrapper active-chart" style="min-height: 400px;"><canvas id="globalStrengthCanvas" role="img" aria-label="مخطط بياني: توزيع قوة الخلايا الحالي"></canvas></div></div>
+                    <div class="chart-container"><h3>توزيع أعمار الملكات</h3><div class="chart-wrapper active-chart" style="min-height: 400px;"><canvas id="globalQueenAgeCanvas" role="img" aria-label="مخطط بياني: توزيع أعمار الملكات"></canvas></div></div>
+                </div>
+                <div class="analysis-grid" style="margin-top: 20px;">
+                    <div class="chart-container" style="grid-column: 1 / -1;"><h3>متوسط قوة المنحل شهرياً</h3><div class="chart-wrapper active-chart" style="min-height: 400px;"><canvas id="globalWeeklyAvgCanvas" role="img" aria-label="مخطط بياني: متوسط قوة المنحل شهرياً"></canvas></div></div>
+                </div>
+            </div>
+            
+            <div id="site-comparison-view" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2><i class="fas fa-balance-scale"></i> مقارنة استراتيجية بين المواقع</h2>
+                    <button data-action="go-back-to-dashboard"><i class="fas fa-arrow-left"></i> العودة للوحة التحكم</button>
+                </div>
+                <div class="analysis-grid">
+                    <div class="chart-container"><h3>مقارنة متوسط قوة الخلايا (بالإطارات)</h3><div class="chart-wrapper active-chart" style="min-height: 400px;"><canvas id="siteAvgStrengthCanvas" role="img" aria-label="مخطط بياني: مقارنة متوسط قوة الخلايا بين المواقع"></canvas></div></div>
+                    <div class="chart-container"><h3>توزيع قوة الخلايا بين المواقع (%)</h3><div class="chart-wrapper active-chart" style="min-height: 400px;"><canvas id="siteStrengthDistCanvas" role="img" aria-label="مخطط بياني: توزيع قوة الخلايا بين المواقع بالنسبة المئوية"></canvas></div></div>
+                </div>
+                 <div class="analysis-grid" style="margin-top: 20px;">
+                    <div class="chart-container" style="grid-column: 1 / -1;"><h3>مقارنة متوسط مخزون العسل (بالإطارات)</h3><div class="chart-wrapper active-chart" style="min-height: 400px;"><canvas id="siteAvgHoneyCanvas" role="img" aria-label="مخطط بياني: مقارنة متوسط مخزون العسل بين المواقع"></canvas></div></div>
+                </div>
+            </div>
+
+        </div>
+        <footer class="app-footer">
+            <p>حقوق الطبع والنشر &copy; 2025 إدارة المناحل الاحترافية. جميع الحقوق محفوظة.</p>
+        </footer>
+    </div>
+</div>
+
+<div class="modal-overlay" id="custom-modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modal-title"></h3>
+            <button class="modal-close-btn" aria-label="إغلاق">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="modal-message"></p>
+            <div id="modal-custom-content"></div>
+        </div>
+        <div class="modal-buttons">
+            <button id="modal-cancel-btn" style="background-color: #7f8c8d;">إلغاء</button>
+            <button id="modal-confirm-btn" style="background-color: var(--danger-color);">تأكيد</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="honeycom-modal">
+    <div class="modal-box" style="max-width: 500px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-bacon"></i> خلية التواصل (Honeycom)</h3>
+            <button class="modal-close-btn" data-action="close-honeycom" aria-label="إغلاق">&times;</button>
+        </div>
+        <div class="modal-body" id="honeycom-body">
+            <p style="text-align: center;">اضغط على إحدى العيون السداسية الفارغة لترك رسالتك للمطور.</p>
+            <div class="honeycomb-grid"></div>
+            <div id="honeycom-form" class="feature-hidden" style="margin-top: 15px;">
+                <select id="honeycom-type" style="margin-bottom: 10px;">
+                    <option value="suggestion">💡 اقتراح ميزة جديدة</option>
+                    <option value="bug_report">🐞 إبلاغ عن مشكلة فنية</option>
+                    <option value="question">❓ استفسار عام</option>
+                    <option value="thanks">❤️ شكر وتقدير</option>
+                </select>
+                <textarea id="honeycom-message" rows="4" placeholder="اكتب رسالتك هنا..."></textarea>
+                 <div style="display: flex; align-items: center; margin-top: 10px; font-size: 0.9em;">
+                    <input type="checkbox" id="honeycom-publish-ok" style="width: auto; margin-left: 8px;">
+                    <label for="honeycom-publish-ok">أوافق على نشر هذا الاقتراح بشكل مجهول.</label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-buttons">
+            <button data-action="close-honeycom" style="background-color: #7f8c8d;">إغلاق</button>
+            <button data-action="send-honeycom-message" id="honeycom-send-btn" class="feature-hidden" style="background-color: var(--header-color);"><i class="fas fa-paper-plane"></i> إرسال</button>
+        </div>
+    </div>
+</div>
+
+    <div id="hive-strength-popup" class="popup-overlay popup-hidden">
+        <div class="popup-content shadow">
+            <div class="popup-header">
+                <button class="close-popup-btn" aria-label="إغلاق">&times;</button>
+                <h3 class="popup-title">تطور قوة الخلية (بالإطارات)</h3>
+                <p id="popup-hive-number" style="margin: 0; color: #f59e0b; font-weight: bold;"></p>
+            </div>
+            <div class="popup-body">
+                <div style="position: relative; height: 250px; width: 100%;">
+                    <canvas id="strength-popup-chart"></canvas>
+                </div>
+                <p class="popup-note">اضغط على أيقونة الإغلاق للخروج.</p>
+            </div>
+        </div>
+    </div>
+
+<div id="floating-selection-bar" class="floating-selection-bar">
+    <span id="selection-count-text">تم تحديد 0 خلايا</span>
+    <button data-action="show-quick-actions-modal"><i class="fas fa-bolt"></i> إجراء سريع</button>
+    <button data-action="show-transfer-modal"><i class="fas fa-truck"></i> نقل</button>
+</div>
+
+<div id="notification-container" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<div id="tutorial-overlay" class="tutorial-overlay"></div>
+<div id="tutorial-dialog" class="tutorial-dialog">
+    <h3><i class="fas fa-magic"></i> <span id="tutorial-title"></span></h3>
+    <p id="tutorial-text"></p>
+    <div class="tutorial-controls">
+        <button id="tutorial-skip" class="tutorial-btn-skip" data-action="end-tutorial">تخطي</button>
+        <span id="tutorial-progress" class="tutorial-progress"></span>
+        <button id="tutorial-next" class="tutorial-btn tutorial-btn-next" data-action="next-tutorial-step">التالي <i class="fas fa-chevron-left"></i></button>
+    </div>
+</div>
+
+<!-- نقطة دخول التطبيق: Vite يجمع كل ملفات src/ في ملف واحد مضغوط عند البناء -->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

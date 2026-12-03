@@ -1,0 +1,49 @@
+/* ==========================================
+   شريط الإجراءات السريعة العائم
+   ========================================== */
+.floating-selection-bar {
+    position: fixed;
+    bottom: 88px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--header-color);
+    color: var(--button-primary-text);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    box-shadow: var(--shadow-lg);
+    z-index: 2500;
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity var(--transition-base);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.floating-selection-bar.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+@media (min-width: 769px) {
+    .floating-selection-bar { bottom: 30px; }
+}
+/* زرّان في الشريط: نضغط الفراغات على الهواتف الضيقة كي لا يفيض الشريط */
+@media (max-width: 420px) {
+    .floating-selection-bar { gap: var(--space-2); padding: var(--space-2) var(--space-3); max-width: calc(100vw - 16px); }
+    .floating-selection-bar button { padding: var(--space-2) var(--space-3); }
+}
+/* الخلفية البيضاء الثابتة هنا مقصودة: تبقى "شريحة" فاتحة عالية
+   التباين فوق شريط عائم ملوّن دائماً (accent)، بمعزل عن النمط
+   الفاتح/الداكن — نفس منطق زر Google في 25-cloud-sync-auth.css. */
+.floating-selection-bar button {
+    background: #fff;
+    color: var(--header-color);
+    border: none;
+    padding: var(--space-2) var(--space-4);
+    min-height: 38px;
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    margin: 0;
+    box-shadow: var(--shadow-sm);
+}

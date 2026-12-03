@@ -1,0 +1,38 @@
+/* يمنع التحديث بالسحب دون قفل التمرير */
+html { overscroll-behavior-y: none; }
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    direction: rtl;
+    display: flex;
+    min-height: 100vh;
+    transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.content-area {
+    flex-grow: 1;
+    padding: var(--space-6);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================
+   منع اهتزاز الصفحة يمين/يسار
+   - .content-area بها overflow-y:auto فيتحول overflow-x تلقائياً إلى auto،
+     فيصبح أي تجاوز بسيط في العرض سبباً في تمرير أفقي للصفحة كلها.
+   - عناصر الـ flex/grid لا تنكمش دون min-width:0 فتمدّ الصفحة.
+   ========================================== */
+html, body { max-width: 100%; overflow-x: hidden; }
+body { touch-action: pan-y pinch-zoom; }
+.main-content-wrapper, .content-area, .container, #standard-view-wrapper { min-width: 0; max-width: 100%; }
+.content-area { overflow-x: hidden; }
+/* المناطق التي يُراد لها تمرير أفقي داخلي تبقى كذلك */
+.table-wrapper, .main-tabs, .form-tabs, .quick-filters { touch-action: pan-x pan-y pinch-zoom; }
+
+@container table-scroll (max-width: 768px) {
+    .table-wrapper tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .table-wrapper td { min-width: 0; overflow-wrap: anywhere; }
+}

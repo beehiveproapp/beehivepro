@@ -1,0 +1,28 @@
+.quick-actions-container { position: relative; display: flex; align-items: center; justify-content: space-between; }
+#quick-actions-btn { background-color: var(--header-color); }
+#quick-actions-menu {
+    display: none; position: absolute; top: 100%; left: 0; background-color: var(--content-bg-color);
+    border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+    z-index: 101; min-width: 230px; overflow: hidden; margin-top: var(--space-1);
+}
+.quick-action-item {
+    /* إعادة ضبط مظهر الزر العام — الشكل نفسه كان حين كان <div>،
+       والتغيير هنا فقط ليصبح عنصر تفاعل حقيقي قابل للوصول بالكيبورد. */
+    background: none; border: none; color: inherit; font-family: inherit;
+    width: 100%; text-align: right; margin: 0; font-weight: 400; font-size: inherit;
+    padding: var(--space-3) var(--space-4); cursor: pointer; transition: background-color var(--transition-fast);
+    display: flex; gap: var(--space-2); align-items: center; min-height: var(--touch-min);
+}
+.quick-action-item:not(:last-child) { border-bottom: 1px solid var(--border-color); }
+.quick-action-item:hover { background-color: var(--bg-color); color: inherit; }
+
+#firebase-modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9); z-index: 4000; display: none;
+    align-items: center; justify-content: center; padding: var(--space-4);
+}
+#firebase-box {
+    background: var(--content-bg-color); padding: var(--space-6); border-radius: var(--radius-lg);
+    width: 100%; max-width: 400px; text-align: center;
+    box-shadow: var(--shadow-lg);
+}

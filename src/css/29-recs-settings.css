@@ -1,0 +1,45 @@
+/* ==========================================
+   لوحة إعدادات المستشار الذكي (مبسّطة ومرتبة)
+   ========================================== */
+.recs-panel { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border-color); }
+.recs-intro { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; margin: 0 0 12px; }
+
+.recs-summary { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.8rem; padding: 10px 12px; margin-bottom: 14px;
+    border-radius: var(--radius-md); background: rgba(128,128,128,0.08); border: 1px dashed var(--border-color); }
+
+.recs-step { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: 0.95rem; color: var(--header-color); }
+.recs-step-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--header-color); color: #fff; font-size: 0.8rem; font-weight: bold; flex-shrink: 0; }
+
+.recs-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.recs-preset-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: right; padding: 10px;
+    background: transparent; color: var(--text-color); border: 2px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; }
+.recs-preset-btn:hover { border-color: var(--header-color); }
+.recs-preset-btn.active { border-color: var(--header-color); background: rgba(128,128,128,0.1); }
+.recs-preset-btn .recs-preset-title { font-weight: bold; font-size: 0.9rem; }
+.recs-preset-btn .recs-preset-desc { font-size: 0.74rem; color: var(--text-muted); line-height: 1.5; font-weight: normal; }
+.recs-badge { font-size: 0.65rem; padding: 1px 6px; border-radius: 10px; background: var(--success-color); color: #fff; margin-inline-start: 4px; }
+
+.recs-group { margin-top: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; }
+.recs-group > summary, .recs-group-title { cursor: pointer; padding: 10px 12px; font-weight: bold; font-size: 0.88rem; background: rgba(128,128,128,0.06); list-style: none; }
+.recs-group > summary::-webkit-details-marker { display: none; }
+.recs-group > summary::after { content: "\25BE"; float: left; opacity: 0.6; }
+.recs-group[open] > summary::after { content: "\25B4"; }
+.recs-group-body { padding: 4px 12px 10px; }
+.recs-group-help { font-size: 0.78rem; color: var(--text-muted); margin: 8px 0 4px; line-height: 1.6; }
+
+.recs-sub { font-size: 0.78rem; font-weight: bold; color: var(--text-muted); margin: 12px 0 2px; }
+.recs-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(128,128,128,0.15); }
+.recs-row:last-child { border-bottom: none; }
+.recs-row-text { flex: 1; min-width: 0; }
+.recs-row-text label { display: block; margin: 0; font-size: 0.85rem; font-weight: 600; }
+.recs-row-text small { display: block; font-size: 0.74rem; color: var(--text-muted); line-height: 1.5; margin-top: 2px; }
+.recs-row .recs-input { width: 84px; flex-shrink: 0; text-align: center; }
+.recs-row select.recs-input { width: auto; min-width: 150px; }
+.recs-time-pair { display: flex; gap: 8px; flex-shrink: 0; }
+.recs-time-pair input { width: 110px; }
+
+@media (max-width: 600px) {
+    .recs-presets { grid-template-columns: 1fr; }
+    .recs-row { flex-wrap: wrap; }
+}
