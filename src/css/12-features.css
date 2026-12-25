@@ -1,0 +1,37 @@
+.star-season-card { background: var(--content-bg-color); padding: var(--space-5); border-radius: var(--radius-lg); margin-bottom: var(--space-5); border-right: 5px solid var(--header-color); border: 1px solid var(--border-color); border-right: 5px solid var(--header-color); box-shadow: var(--shadow-sm); }
+.star-season-card h3 { margin-top: 0; display: flex; align-items: center; gap: var(--space-2); }
+.star-season-card .date-range { color: var(--text-muted); font-style: italic; font-size: 0.9em; margin-bottom: var(--space-2); }
+.star-season-card .tips-list { padding-right: var(--space-5); }
+.upcoming-seasons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-4); }
+.upcoming-card { background: var(--content-bg-color); padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); }
+.upcoming-card h4 { margin-top: 0; color: var(--header-alt-color); }
+.upcoming-card p { font-size: 0.9em; margin: 0; color: var(--text-muted); }
+.settings-card { padding: var(--space-4); background: var(--content-bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: var(--space-4); }
+
+/* -- مفاتيح التبديل -- */
+.toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--color-border-strong); transition: .3s; border-radius: var(--radius-full); }
+/* المقبض يبقى أبيض ثابتاً — يحاكي مقبض مفتاح تبديل فيزيائياً، بمعزل عن النمط */
+.slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: #ffffff; transition: .3s; border-radius: 50%; }
+input:checked + .slider { background-color: var(--header-alt-color); }
+input:checked + .slider:before { transform: translateX(22px); }
+
+/* -- تبويبات نموذج الخلية -- */
+.form-tabs { display: flex; gap: var(--space-1); margin-bottom: var(--space-4); border-bottom: 1px solid var(--border-color); overflow-x: auto; }
+.form-tab-button {
+    background: none; border: none; padding: var(--space-2) var(--space-3); min-height: var(--touch-min);
+    cursor: pointer; color: var(--text-muted); border-bottom: 3px solid transparent;
+    font-size: 15px; font-weight: 600; font-family: inherit;
+    display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap;
+}
+.form-tab-button.active { color: var(--header-alt-color); border-bottom-color: var(--header-alt-color); }
+.form-tab-content { display: none; }
+.form-tab-content.active { display: block; animation: fadeIn 0.3s; }
+
+.hive-list-controls { display: flex; gap: var(--space-4); margin-bottom: var(--space-4); align-items: center; flex-wrap: wrap; }
+#hive-filter-input { max-width: 300px; margin: 0; }
+
+/* -- تذييل -- */
+.app-footer { text-align: center; padding: var(--space-4); margin-top: var(--space-5); font-size: 0.85em; color: var(--text-muted); }
+.app-footer p { margin: 0; }

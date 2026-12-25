@@ -1,0 +1,61 @@
+/* ==========================================
+   الجولة التعريفية
+   ========================================== */
+.tutorial-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 12, 8, 0.78);
+    z-index: 9998; display: none;
+    transition: opacity var(--transition-base);
+}
+.tutorial-overlay.active { display: block; animation: fadeIn 0.25s; }
+
+/* إطار الإضاءة: يعتّم كل الشاشة ما عدا العنصر المشروح (يعمل فوق أي طبقة عرض) */
+.tutorial-spotlight {
+    position: fixed; z-index: 9998; display: none; pointer-events: none;
+    border-radius: var(--radius-md, 12px);
+    box-shadow: 0 0 0 3px var(--header-alt-color, #d97706), 0 0 0 100vmax rgba(15, 12, 8, 0.78);
+    transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+/* عند وجود إطار إضاءة تصير الطبقة الداكنة شفافة (تبقى فقط لمنع النقر على ما خلفها) */
+.tutorial-overlay.has-spot { background: transparent; }
+
+.tutorial-dialog {
+    position: fixed;
+    bottom: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    background: var(--content-bg-color);
+    color: var(--text-color);
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    width: 90%;
+    max-width: 400px;
+    display: none; flex-direction: column; gap: var(--space-4);
+    border: 2px solid var(--header-color);
+    text-align: right;
+}
+.tutorial-dialog.active { display: flex; animation: slideUp 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+@keyframes slideUp {
+    from { bottom: 0; opacity: 0; }
+    to { bottom: 15%; opacity: 1; }
+}
+
+.tutorial-dialog h3 { margin: 0; color: var(--header-color); display: flex; align-items: center; gap: var(--space-2); font-size: 1.15em; }
+.tutorial-dialog p { margin: 0; font-size: 0.95em; line-height: 1.6; color: var(--text-muted); }
+.tutorial-controls { display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-2); }
+.tutorial-btn { padding: var(--space-3) var(--space-5); border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; transition: 0.2s; min-height: var(--touch-min); }
+.tutorial-btn-next { background: var(--header-alt-color); color: var(--button-primary-text); }
+.tutorial-btn-next:hover { opacity: 0.9; }
+.tutorial-btn-skip { background: transparent; color: var(--text-muted); text-decoration: underline; padding: var(--space-3); }
+.tutorial-progress { font-size: 0.8em; color: var(--text-muted); }
+
+/* عندما يغطي مكان النافذة العنصر المظلَّل تنتقل إلى أعلى الشاشة */
+.tutorial-dialog.at-top { bottom: auto; top: calc(12px + env(safe-area-inset-top, 0px)); animation: none; }
+
+@media (max-width: 768px) {
+    .tutorial-dialog { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+    .tutorial-dialog.at-top { bottom: auto; }
+}

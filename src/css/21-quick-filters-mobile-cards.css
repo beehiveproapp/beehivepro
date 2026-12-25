@@ -1,0 +1,37 @@
+/* ==========================================
+   1. الفلاتر السريعة
+   ========================================== */
+.quick-filters {
+    display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4);
+    padding-bottom: var(--space-1);
+}
+.quick-filters::-webkit-scrollbar { display: none; }
+/* الجوال: شبكة 2×2 مدمجة بدل أزرار تأخذ سطراً كاملاً لكل واحد */
+@media (max-width: 768px) {
+    .quick-filters { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-bottom: var(--space-3); }
+    .quick-filters .filter-btn { margin: 0; padding: var(--space-2) var(--space-2); min-height: 38px; font-size: 0.8em; white-space: normal; text-align: center; justify-content: center; }
+}
+
+.filter-btn {
+    background-color: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: var(--space-2) var(--space-4);
+    min-height: 40px;
+    border-radius: var(--radius-full);
+    font-size: 0.9em; font-weight: 600;
+    white-space: nowrap; cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: none;
+}
+.filter-btn:hover { border-color: var(--header-alt-color); color: var(--header-alt-color); }
+.filter-btn.active {
+    background-color: var(--header-alt-color); color: var(--button-primary-text); border-color: var(--header-alt-color);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ملاحظة: تحويل الجدول إلى بطاقات على الشاشات الضيقة تم توحيده
+   ودمجه بالكامل في src/css/22-dashboard-cards.css باستخدام
+   @container table-scroll بدل @media، لأن ذلك القسم كان يُطبَّق
+   لاحقاً في ترتيب main.css وبالتالي كان هو النسخة الفعلية المعروضة
+   دائماً؛ وجود نسختين متطابقتين في الاختيارات كان تكراراً بلا فائدة. */

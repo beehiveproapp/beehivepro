@@ -1,0 +1,12 @@
+.content-area { flex-grow: 1; padding: var(--space-6); overflow-y: auto; }
+.container {
+    background: var(--content-bg-color);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    min-height: calc(100vh - 50px);
+    border: 1px solid var(--border-color);
+}
+h1, h2, h3 { color: var(--header-color); }
+h1 { font-size: 1.7rem; margin-top: 0; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-5); margin-bottom: var(--space-5); }

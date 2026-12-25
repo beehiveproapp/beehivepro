@@ -1,0 +1,59 @@
+@media (max-width: 768px) {
+    .main-content-wrapper { flex-direction: column; }
+    .content-area { padding: var(--space-3); }
+    h1 { font-size: 1.4rem; }
+    .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    .kpi-value { font-size: 26px; }
+    .hive-list-controls { flex-direction: column; align-items: stretch; }
+    .auth-buttons { flex-direction: column; }
+
+    .main-tabs { display: none !important; }
+    .container { padding: var(--space-4); padding-bottom: 78px !important; min-height: 100vh; border-radius: var(--radius-md); }
+
+    /* -- الشريط السفلي -- */
+    .bottom-nav-bar {
+        display: flex; position: fixed; bottom: 0; left: 0; width: 100%;
+        background-color: var(--content-bg-color); border-top: 1px solid var(--border-color);
+        box-shadow: 0 -4px 15px var(--shadow-color); z-index: 2000; justify-content: space-around;
+        padding: var(--space-2) 0; padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-btn {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: none; border: none; color: var(--text-muted); font-size: 11px; gap: 4px;
+        padding: var(--space-1); cursor: pointer; flex: 1; min-height: var(--touch-min);
+        transition: all var(--transition-fast); font-family: inherit; font-weight: 600;
+    }
+    .bottom-nav-btn i { font-size: 20px; }
+    .bottom-nav-btn.active { color: var(--header-color); transform: translateY(-2px); font-weight: 700; }
+
+    /* -- القائمة الجانبية كدرج منزلق -- */
+    .sidebar {
+        position: fixed; top: 0; right: -100%; height: 100vh; width: 280px;
+        z-index: 3000; flex-direction: column; transition: right var(--transition-base);
+        box-shadow: -5px 0 20px rgba(0,0,0,0.5); display: flex;
+        padding-top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
+    }
+    .sidebar.open { right: 0; }
+    .menu-toggle-btn { display: none; }
+    .sidebar-header, .sidebar-footer { display: block; }
+    .sidebar-main { display: block; overflow-y: auto; }
+
+    .sidebar-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6); z-index: 2999; display: none; opacity: 0;
+        transition: opacity var(--transition-base);
+    }
+    .sidebar-overlay.active { display: block; opacity: 1; }
+}
+
+@media (min-width: 769px) {
+    .bottom-nav-bar { display: none !important; }
+    .sidebar-overlay { display: none !important; }
+}
+@media (max-width: 480px) {
+     .dashboard-grid { grid-template-columns: 1fr; }
+     .analysis-grid { grid-template-columns: 1fr; }
+     .modal-buttons { flex-direction: column; }
+     .modal-buttons button { width: 100%; margin: var(--space-1) 0; }
+     .app-footer { font-size: 0.78em; }
+}

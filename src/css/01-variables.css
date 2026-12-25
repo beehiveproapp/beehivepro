@@ -1,0 +1,231 @@
+/* ==========================================
+   نظام المتغيرات التصميمية (Design Tokens)
+   بنية ثلاثية الطبقات متوافقة مع مبدأ DTCG (W3C):
+     1) Primitive  — القيم الخام (لا تُستخدم مباشرة في المكونات)
+     2) Semantic   — الغرض الوظيفي للقيمة (خلفية، نص، حالة...)
+     3) Component  — استخدام خاص داخل مكوّن محدد
+
+   ملاحظة: أسماء المتغيرات القديمة (--bg-color, --header-color...)
+   أُبقيت كأسماء مستعارة (Aliases) تشير إلى الطبقة الدلالية،
+   حتى تستمر كل ملفات CSS الأخرى بالعمل دون أي تعديل عليها.
+   المصدر البنيوي المقابل بصيغة DTCG JSON موجود في:
+   design-tokens/tokens.json
+   ========================================== */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+:root {
+    /* ============================================================
+       1) PRIMITIVE TOKENS — قيَم خام، محايدة عن أي استخدام
+       ============================================================ */
+    --font-sans: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+    --p-neutral-0:   #ffffff;
+    --p-neutral-50:  #faf9f7;
+    --p-neutral-100: #f2f0ec;
+    --p-neutral-200: #e4e0d8;
+    --p-neutral-300: #cfc9bc;
+    --p-neutral-400: #a39a87;
+    --p-neutral-500: #7d7362;
+    --p-neutral-600: #5c5346;
+    --p-neutral-700: #3d362c;
+    --p-neutral-800: #241f19;
+    --p-neutral-900: #1c1712;
+    --p-neutral-925: #14110d;
+    --p-neutral-950: #0b0906;
+
+    --p-amber-300: #fbbf24;
+    --p-amber-400: #f59e0b;
+    --p-amber-500: #d97706;
+    --p-amber-600: #b45309;
+    --p-amber-700: #92400e;
+
+    --p-green-400: #34d399;
+    --p-green-600: #15803d;
+    --p-red-400:   #f87171;
+    --p-red-600:   #b91c1c;
+    --p-orange-400:#fb923c;
+    --p-orange-600:#c2410c;
+    --p-blue-400:  #60a5fa;
+    --p-blue-600:  #1d4ed8;
+    --p-purple-400:#c084fc;
+    --p-purple-600:#7e22ce;
+
+    --p-space-1: 4px;  --p-space-2: 8px;  --p-space-3: 12px;
+    --p-space-4: 16px; --p-space-5: 20px; --p-space-6: 24px; --p-space-8: 32px;
+
+    --p-radius-sm: 8px; --p-radius-md: 12px; --p-radius-lg: 16px; --p-radius-full: 999px;
+
+    /* ============================================================
+       2) SEMANTIC TOKENS — الغرض الوظيفي (النمط الفاتح)
+       ============================================================ */
+    --color-bg-canvas: var(--p-neutral-50);
+    --color-bg-surface: var(--p-neutral-0);
+    --color-bg-inverse: var(--p-neutral-800);
+    --color-bg-inverse-alt: var(--p-neutral-700);
+
+    --color-text-primary: var(--p-neutral-900);
+    --color-text-secondary: var(--p-neutral-600);
+    --color-text-on-inverse: var(--p-neutral-100);
+    --color-text-on-accent: #ffffff;
+
+    --color-border: var(--p-neutral-200);
+    --color-border-strong: var(--p-neutral-500);   /* 4.67:1 على أبيض — يفي بـ 1.4.11 Non-text Contrast */
+
+    --color-accent: var(--p-amber-600);
+    --color-accent-strong: var(--p-amber-500);
+    --color-accent-hover: var(--p-amber-700);
+
+    --color-shadow: rgba(28, 23, 18, 0.10);
+
+    --color-status-success: var(--p-green-600);
+    --color-status-danger: var(--p-red-600);
+    --color-status-warning: var(--p-orange-600);
+    --color-status-info: var(--p-blue-600);
+    --color-status-excess: var(--p-purple-600);
+
+    --color-focus-ring: var(--p-amber-600);
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 2px;
+
+    /* ============================================================
+       3) COMPONENT TOKENS
+       ============================================================ */
+    --button-primary-bg: var(--color-accent);
+    --button-primary-bg-hover: var(--color-accent-hover);
+    --button-primary-text: var(--color-text-on-accent);
+    --button-disabled-bg: var(--p-neutral-300);
+    --button-disabled-text: var(--p-neutral-600);
+
+    --sidebar-bg: var(--color-bg-inverse);
+    --sidebar-bg-alt: var(--color-bg-inverse-alt);
+    --sidebar-text: var(--color-text-on-inverse);
+    --sidebar-accent: var(--p-amber-300);
+
+    /* ============================================================
+       أسماء متغيرات قديمة (Aliases) — لتوافق بقية ملفات CSS
+       ============================================================ */
+    --bg-color: var(--color-bg-canvas);
+    --content-bg-color: var(--color-bg-surface);
+    --sidebar-bg-color: var(--sidebar-bg);
+    --sidebar-bg-color-alt: var(--sidebar-bg-alt);
+    --sidebar-text-color: var(--sidebar-text);
+    --text-color: var(--color-text-primary);
+    --text-muted: var(--color-text-secondary);
+
+    --header-color: var(--color-accent);
+    --header-alt-color: var(--button-primary-bg);
+    --header-alt-hover: var(--button-primary-bg-hover);
+    --border-color: var(--color-border);
+    --shadow-color: var(--color-shadow);
+
+    --danger-color: var(--color-status-danger);
+    --success-color: var(--color-status-success);
+    --warning-color: var(--color-status-warning);
+    --info-color: var(--color-status-info);
+
+    --strong-hive-color: var(--color-status-success);
+    --weak-hive-color: var(--color-status-danger);
+    --excess-color: var(--color-status-excess);
+    --deficit-color: var(--color-status-warning);
+
+    --space-1: var(--p-space-1); --space-2: var(--p-space-2); --space-3: var(--p-space-3);
+    --space-4: var(--p-space-4); --space-5: var(--p-space-5); --space-6: var(--p-space-6); --space-8: var(--p-space-8);
+
+    --radius-sm: var(--p-radius-sm); --radius-md: var(--p-radius-md);
+    --radius-lg: var(--p-radius-lg); --radius-full: var(--p-radius-full);
+
+    --shadow-sm: 0 1px 3px rgba(28, 23, 18, 0.10), 0 1px 2px rgba(28, 23, 18, 0.06);
+    --shadow-md: 0 6px 16px rgba(28, 23, 18, 0.10);
+    --shadow-lg: 0 16px 36px rgba(28, 23, 18, 0.16);
+
+    --transition-fast: 0.15s ease;
+    --transition-base: 0.25s ease;
+
+    --touch-min: 46px;
+
+    /* أوزان الخط — تُزاد قليلاً في الوضع الداكن (انظر body.dark-mode)
+       لتعويض ضعف تباين الحواف الظاهري على الخلفيات الداكنة جداً */
+    --font-weight-body: 400;
+    --font-weight-heading: 700;
+
+    /* محفوظ للتوافق مع الملفات التي تستخدمه كـ box-shadow تكميلي؛
+       التطبيق الأساسي لحلقة التركيز أصبح outline في 02-base.css */
+    --focus-ring: 0 0 0 3px rgba(180, 83, 9, 0.35);
+}
+
+/* ============================================================
+   النمط الداكن — إعادة تعريف الطبقة الدلالية فقط
+   خلفيات رمادية داكنة جداً (وليس أسوداً نقياً) لتفادي الهالة
+   البصرية (Halation) وإجهاد العين، مع عمق تدريجي بالتفتيح
+   بدل الاعتماد الكلي على الظلال.
+   ============================================================ */
+body.dark-mode {
+    --color-bg-canvas: var(--p-neutral-925);
+    --color-bg-surface: #1e1913;
+    --color-bg-inverse: var(--p-neutral-950);
+    --color-bg-inverse-alt: #120e09;
+
+    --color-text-primary: #f2ebdd;
+    --color-text-secondary: #a6987f;
+    --color-text-on-inverse: #c9bca4;
+
+    --color-border: #362c20;
+    --color-border-strong: #8a7250;   /* 3.8:1 على السطح الداكن — يفي بـ 1.4.11 */
+
+    --color-accent: var(--p-amber-400);
+    --color-accent-strong: var(--p-amber-300);
+    --color-accent-hover: var(--p-amber-300);
+
+    --color-shadow: rgba(0, 0, 0, 0.55);
+
+    --color-status-success: var(--p-green-400);
+    --color-status-danger: var(--p-red-400);
+    --color-status-warning: var(--p-orange-400);
+    --color-status-info: var(--p-blue-400);
+    --color-status-excess: var(--p-purple-400);
+
+    --color-focus-ring: var(--p-amber-400);
+
+    /* حاسم: كل ألوان التمييز والحالة في الوضع الداكن فاتحة (Amber-400،
+       Green-400...)، فالنص الأبيض عليها يفشل بشدة (حتى 1.9:1). النص
+       الداكن هو الذي يحقق التباين المطلوب (7:1 وما فوق) — وهذا يصحح
+       تلقائياً كل مكوّن يستخدم --button-primary-text (الأزرار،
+       الإشعارات، عنصر القائمة النشط، صحة الخلية...). */
+    --color-text-on-accent: var(--p-neutral-950);
+
+    --button-disabled-bg: #4a3d2c;
+    --button-disabled-text: #a6987f;
+
+    --font-weight-body: 500;
+    --font-weight-heading: 800;
+
+
+    --bg-color: var(--color-bg-canvas);
+    --content-bg-color: var(--color-bg-surface);
+    --sidebar-bg-color: var(--sidebar-bg);
+    --sidebar-bg-color-alt: var(--sidebar-bg-alt);
+    --sidebar-text-color: var(--sidebar-text);
+    --text-color: var(--color-text-primary);
+    --text-muted: var(--color-text-secondary);
+    --border-color: var(--color-border);
+    --shadow-color: var(--color-shadow);
+
+    --header-color: var(--color-accent);
+    --header-alt-color: var(--color-accent);
+    --header-alt-hover: var(--color-accent-strong);
+
+    --danger-color: var(--color-status-danger);
+    --success-color: var(--color-status-success);
+    --warning-color: var(--color-status-warning);
+    --info-color: var(--color-status-info);
+
+    --strong-hive-color: var(--color-status-success);
+    --weak-hive-color: var(--color-status-danger);
+    --excess-color: var(--color-status-excess);
+    --deficit-color: var(--color-status-warning);
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+    --focus-ring: 0 0 0 3px rgba(245, 158, 11, 0.4);
+}

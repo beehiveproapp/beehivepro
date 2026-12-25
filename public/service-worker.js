@@ -1,0 +1,138 @@
+const CACHE_NAME = 'beehive-pro-v4-__BUILD_ID__'; // يُستبدل تلقائياً عند البناء
+
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  // ملفات الحزمة (assets/*): تُضاف تلقائياً عند البناء.
+  // Firebase وChart.js وFont Awesome أصبحت الآن جزءاً من هذه الحزمة (مُدارة عبر npm)
+  // بدلاً من روابط CDN خارجية، فلم تعد بحاجة لأن تُذكر هنا يدوياً.
+  /*__PRECACHE_ASSETS__*/
+];
+
+// ==========================================
+// لا تحديث تلقائي أبداً:
+//  1) لا skipWaiting عند التثبيت: النسخة الجديدة تنتظر حتى يضغط المستخدم «تحديث الآن».
+//  2) الجلب "من الكاش أولاً" لملفات التطبيق: يبقى التطبيق بنسختك الحالية حتى لو نُشر إصدار أحدث
+//     وأنت متصل بالإنترنت. (كان "الشبكة أولاً" يجلب النسخة الجديدة بصمت عند أي إعادة تحميل.)
+// ==========================================
+
+// النسخة التي وافق عليها المستخدم هي وحدها التي تُعرض. المتصفح يُفعّل العامل الجديد من نفسه بعد
+// إغلاق كل النوافذ، فنحفظ اسم كاش النسخة الموافَق عليها ولا ننتقل عنه إلا بزر «تحديث الآن».
+const META_CACHE = 'beehive-meta';
+const APPROVED_KEY = './__approved_version__';
+
+const readApproved = () => caches.open(META_CACHE)
+  .then((c) => c.match(APPROVED_KEY)).then((r) => (r ? r.text() : null));
+const writeApproved = (name) => caches.open(META_CACHE)
+  .then((c) => c.put(APPROVED_KEY, new Response(name)));
+const pruneCaches = (keep) => caches.keys()
+  .then((names) => Promise.all(names.filter((n) => !keep.includes(n)).map((n) => caches.delete(n))));
+
+self.addEventListener('message', (event) => {
+  const type = event.data?.type || event.data;
+  const reply = (data) => event.ports?.[0]?.postMessage(data);
+
+  if (type === 'VERSION_STATUS') {
+    event.waitUntil(readApproved().then((name) => reply({ pending: !!name && name !== CACHE_NAME })));
+  } else if (type === 'APPLY_UPDATE' || type === 'SKIP_WAITING') {   // SKIP_WAITING: ترسلها النسخ السابقة
+    const isActive = self.registration.active === self.serviceWorker;
+    event.waitUntil(writeApproved(CACHE_NAME)
+      .then(() => (isActive ? pruneCaches([CACHE_NAME, META_CACHE]) : self.skipWaiting()))
+      .then(() => reply({ ok: true })));
+  }
+});
+
+// تثبيت عامل الخدمة وتخزين ملفات النسخة الجديدة في كاشها الخاص (دون تفعيلها)
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      console.log('Opened cache');
+      // cache: 'reload' = الجلب من الخادم دائماً. (بدونه قد يُخزَّن index.html القديم من كاش المتصفح بعد النشر،
+      // فيشير لملفات لم تعد موجودة على الخادم.)
+      return cache.addAll(ASSETS_TO_CACHE.map((url) => new Request(url, { cache: 'reload' })));
+    })
+  );
+});
+
+// عند التفعيل نحذف الكاشات الزائدة، مع إبقاء النسخة الموافَق عليها والنسخة الجديدة
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    let approved = await readApproved();
+    // أول مرة (أو ضاع كاش النسخة الموافَق عليها): نعتمد هذه النسخة
+    if (!approved || !(await caches.has(approved))) {
+      approved = CACHE_NAME;
+      await writeApproved(approved);
+    }
+    await pruneCaches([approved, CACHE_NAME, META_CACHE]);
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  // طلبات Firebase والمواقع الخارجية: يتعامل معها المتصفح (فايربيس له نظامه الخاص للأوفلاين)
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin ||
+      req.url.includes('firestore.googleapis.com') ||
+      req.url.includes('googleapis.com')) {
+    return;
+  }
+
+  // ملاحظات «ما الجديد» يجب أن تأتي من الشبكة دائماً: النسخة القديمة تعرض ما في النسخة الجديدة
+  if (url.pathname.endsWith('/whats-new.json')) return;
+
+  // ملفات التطبيق: من كاش هذا الإصدار تحديداً أولاً، وإن لم توجد فمن الشبكة.
+  // (caches.match بلا اسم يفتّش في كل الكاشات بترتيب إنشائها، فقد يعرض الإصدار القديم لحظة التفعيل قبل حذف كاشه.)
+  event.respondWith(
+    readApproved().then((name) => caches.open(name || CACHE_NAME)).then((cache) =>
+      cache.match(req, { ignoreSearch: true }).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).catch(() => {
+          // بلا إنترنت وطلب تنقّل: نعرض صفحة التطبيق المخزّنة
+          if (req.mode === 'navigate') return cache.match('./index.html');
+          return Response.error();
+        });
+      })
+    )
+  );
+});
+
+// ==========================================
+// إشعارات التغييرات من الأجهزة الأخرى (Web Push)
+// ==========================================
+// تُرسلها دالة Firebase (مجلد functions) عند تسجيل بيانات من جهاز آخر. الإشعار
+// تنبيه فقط؛ لا نجلب بيانات هنا، وتتحدث البيانات عند فتح التطبيق.
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (e) { payload = {}; }
+  const title = payload.title || 'بيانات جديدة في منحلك';
+  const options = {
+    body: payload.body || 'سُجّلت تحديثات من جهاز آخر. افتح التطبيق لتصلك.',
+    icon: 'icon-192.png',
+    badge: 'icon-monochrome-72.png',
+    tag: 'beehive-changes',   // الإشعارات المتتالية تحلّ محل بعضها بدل أن تتراكم
+    renotify: true,
+    lang: 'ar',
+    dir: 'rtl',
+  };
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // التطبيق أمام عينيك: مستمعوه يحدّثونه فوراً ولا حاجة لإشعار
+    if (wins.some((w) => w.focused || w.visibilityState === 'visible')) return;
+    await self.registration.showNotification(title, options);
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (wins.length) {
+      try { await wins[0].focus(); return; } catch (e) { /* نفتح نافذة جديدة */ }
+    }
+    await self.clients.openWindow(new URL('./index.html', self.registration.scope).href);
+  })());
+});

@@ -1,0 +1,27 @@
+.table-wrapper {
+    width: 100%; overflow-x: auto; margin-top: var(--space-5); border-radius: var(--radius-md);
+    /* Container Query: يتيح لصفوف الجدول أن تتحوّل إلى بطاقات بناءً
+       على عرض هذا الحاوي فعلياً (سواء كان بعرض الشاشة الكامل أو
+       مضغوطاً داخل عمود/نافذة جانبية) بدل الاعتماد فقط على عرض
+       الشاشة (انظر @container table-scroll في 22-dashboard-cards.css). */
+    container-type: inline-size;
+    container-name: table-scroll;
+}
+table { width: 100%; border-collapse: collapse; min-width: 900px; }
+th, td { border: 1px solid var(--border-color); padding: var(--space-3); text-align: right; vertical-align: middle; }
+th { background-color: var(--bg-color); color: var(--header-color); font-weight: 700; position: sticky; top: 0; }
+th.sortable { cursor: pointer; padding: 0; }
+th.sortable:hover { color: var(--header-alt-color); }
+/* الزر يملأ خلية العنوان بالكامل فيصبح هو نفسه هدف النقر/التركيز
+   (أكبر بكثير من الحد الأدنى 24×24px)، بدل نص عادي غير قابل للوصول
+   بالكيبورد. المظهر يبقى مطابقاً لعنوان الجدول العادي تماماً. */
+.th-sort-btn {
+    background: none; border: none; color: inherit; font: inherit; font-weight: inherit;
+    width: 100%; margin: 0; padding: var(--space-3); cursor: pointer;
+    display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1);
+    min-height: auto;
+}
+.th-sort-btn:hover { color: inherit; }
+td.actions-cell { min-width: 160px; text-align: center; }
+.health-score { font-weight: 700; text-align: center; padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); color: var(--button-primary-text); display: inline-block; }
+tbody tr:hover { background-color: var(--bg-color); }

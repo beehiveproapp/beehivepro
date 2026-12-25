@@ -1,0 +1,12 @@
+#notification-container { position: fixed; bottom: 20px; left: 20px; z-index: 2000; display: flex; flex-direction: column; gap: var(--space-2); max-width: min(360px, 90vw); }
+@keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.notification {
+    padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); color: var(--button-primary-text);
+    box-shadow: var(--shadow-md); animation: slideIn 0.35s ease-out;
+    display: flex; align-items: center; gap: var(--space-2); min-width: 260px;
+    font-weight: 600;
+}
+.notification.info { background-color: var(--info-color); }
+.notification.success { background-color: var(--success-color); }
+.notification.warning { background-color: var(--warning-color); color: var(--button-primary-text); }
+.notification.error { background-color: var(--danger-color); }
