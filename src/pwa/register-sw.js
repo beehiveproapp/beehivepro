@@ -64,21 +64,51 @@ function restart() {
 }
 
 // يسأل عامل الخدمة ويُرجع ردّه، أو null إن لم يردّ
-function ask(worker, type, timeout = 4000) {
+// المهلة تُحسب من آخر خبر تقدّم، لا من بداية الطلب
+function ask(worker, type, timeout = 4000, onProgress) {
     return new Promise((resolve) => {
         const channel = new MessageChannel();
-        const timer = setTimeout(() => resolve(null), timeout);
-        channel.port1.onmessage = (e) => { clearTimeout(timer); resolve(e.data); };
-        worker.postMessage({ type }, [channel.port2]);
+        let timer;
+        const arm = () => { clearTimeout(timer); timer = setTimeout(() => resolve(null), timeout); };
+        arm();
+        channel.port1.onmessage = (e) => {
+            if (e.data?.progress) { arm(); onProgress?.(e.data.progress); return; }
+            clearTimeout(timer);
+            resolve(e.data);
+        };
+        worker.postMessage({ type, progress: !!onProgress }, [channel.port2]);
     });
 }
+
+// شريط تقدّم يبقى ظاهراً حتى ينتهي التنزيل، دون أن يمنع استعمال التطبيق
+function showProgress(p) {
+    let box = document.getElementById('update-progress');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'update-progress';
+        box.setAttribute('role', 'status');
+        box.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100000;'
+            + 'max-width:420px;margin:0 auto;padding:10px 14px;border-radius:10px;background:#1f2937;color:#fff;'
+            + 'text-align:center;font-size:0.9em;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;';
+        box.innerHTML = '<div></div><progress style="width:100%;height:8px;margin-top:6px;"></progress>';
+        document.body.appendChild(box);
+    }
+    box.firstChild.textContent = `⏳ جارٍ تنزيل التحديث…${p ? ` ${p.done} من ${p.total}` : ''}`;
+    if (p) Object.assign(box.lastChild, { max: p.total, value: p.done });
+}
+const hideProgress = () => document.getElementById('update-progress')?.remove();
 
 async function applyUpdate(worker) {
     userRequestedUpdate = true;
     const wasActive = worker.state === 'activated';
-    const reply = await ask(worker, 'APPLY_UPDATE', 15000);
-    if (wasActive && reply?.ok) restart();   // المنتظر يُعاد التشغيل عند controllerchange
-    else if (wasActive) showNotification('تعذّر التحديث. حاول مرة أخرى.', 'error');
+    // الردّ يأتي بعد اكتمال التنزيل، لذلك المهلة طويلة لتناسب الإنترنت البطيء
+    showProgress();
+    const reply = await ask(worker, 'APPLY_UPDATE', 5 * 60 * 1000, showProgress);
+    if (!reply?.ok) {
+        userRequestedUpdate = false;
+        hideProgress();
+        showNotification('تعذّر تنزيل التحديث. تبقى على نسختك الحالية، والمحاولة التالية تكمل الناقص.', 'error', 14000);
+    } else if (wasActive) restart();   // المنتظر يُعاد التشغيل عند controllerchange
 }
 
 // تأكيد قبل إعادة التشغيل؛ «رجوع» يعيد نافذة التحديث
@@ -87,13 +117,12 @@ function confirmUpdate(worker) {
     const back = () => setTimeout(() => promptUpdate(worker), 50);
     showModal({
         title: 'تحديث التطبيق',
-        message: 'سيُعاد تشغيل التطبيق خلال ثوانٍ، وتبقى بياناتك محفوظة كما هي.',
+        message: 'سيُنزَّل التحديث ثم يُعاد تشغيل التطبيق، وتبقى بياناتك محفوظة كما هي.',
         confirmText: 'استمرار',
         cancelText: 'رجوع',
         onConfirm: () => {
             cancel?.removeEventListener('click', back);
             hideModal();
-            showNotification('⏳ جارٍ التحديث…', 'info', 8000);
             applyUpdate(worker);
         }
     });
@@ -123,9 +152,9 @@ function updateReady(worker) {
 
 // تُعرض النافذة مرة واحدة لكل «فتحة» للتطبيق، وبعد استقرار الواجهة قليلاً
 function offerUpdate() {
-    if (!pendingWorker || askedSinceOpen) return;
+    if (!pendingWorker || askedSinceOpen || userRequestedUpdate) return;   // لا نافذة أثناء التنزيل
     setTimeout(() => {
-        if (!pendingWorker || askedSinceOpen || isBusy()) return;   // مشغول: تُؤجَّل للفتحة القادمة
+        if (!pendingWorker || askedSinceOpen || userRequestedUpdate || isBusy()) return;   // مشغول: تُؤجَّل للفتحة القادمة
         askedSinceOpen = true;
         promptUpdate(pendingWorker);
     }, 1500);
@@ -150,7 +179,7 @@ function watchForUpdates(reg) {
         });
     });
 
-    // كل عودة إلى التطبيق = «فتحة» جديدة: فحص صامت (ينزّل ولا يفعّل) ثم عرض النافذة إن وُجد تحديث
+    // كل عودة إلى التطبيق = «فتحة» جديدة: فحص صامت (بلا تنزيل لملفات التطبيق) ثم عرض النافذة إن وُجد تحديث
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
             askedSinceOpen = false;
@@ -182,7 +211,7 @@ async function promptUpdate(worker) {
 
     showModal({
         title: '🔄 يوجد تحديث جديد',
-        message: `${versionLine} التحديث اختياري، ولن يتغيّر شيء إلا إذا ضغطتَ «تحديث الآن».`,
+        message: `${versionLine} التحديث اختياري، ولن يُنزَّل أو يتغيّر شيء إلا إذا ضغطتَ «تحديث الآن».`,
         customHTML: `
             <details style="text-align:right;margin-bottom:10px;border:1px solid var(--border-color);border-radius:8px;padding:8px 10px;">
                 <summary style="cursor:pointer;font-weight:bold;min-height:36px;display:flex;align-items:center;">✨ ما الجديد في هذا التحديث</summary>

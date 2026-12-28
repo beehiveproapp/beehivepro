@@ -29,6 +29,61 @@ const writeApproved = (name) => caches.open(META_CACHE)
 const pruneCaches = (keep) => caches.keys()
   .then((names) => Promise.all(names.filter((n) => !keep.includes(n)).map((n) => caches.delete(n))));
 
+// التثبيت الأول: تنزيل ملفات هذه النسخة كلها إلى كاشها (الكل أو لا شيء)
+// cache: 'reload' = الجلب من الخادم دائماً. (بدونه قد يُخزَّن index.html القديم من كاش المتصفح بعد النشر،
+// فيشير لملفات لم تعد موجودة على الخادم.)
+const precache = () => caches.open(CACHE_NAME)
+  .then((cache) => cache.addAll(ASSETS_TO_CACHE.map((url) => new Request(url, { cache: 'reload' }))));
+
+// تنزيل التحديث: ملفاً ملفاً، وكل ملف يكتمل يبقى محفوظاً فتستكمل المحاولة التالية الناقص فقط.
+// ملفات assets/ أسماؤها تحمل بصمة محتواها، فما لم يتغيّر منها (كالخطوط) يُنسخ من النسخة الحالية بلا تنزيل.
+const progressPorts = new Set();
+let downloading = null;
+
+const reportProgress = (done) => progressPorts.forEach((port) =>
+  port.postMessage({ progress: { done, total: ASSETS_TO_CACHE.length } }));
+
+// index.html غير المبصوم قد يكون من نشرٍ أحدث من هذه النسخة: نرفضه كي لا تُعتمد نسخة مختلطة
+async function assertSameBuild(res) {
+  const html = await res.clone().text();
+  const refs = [...html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.(?:js|css))"/g)];
+  if (refs.some((m) => !ASSETS_TO_CACHE.includes('./' + m[1]))) throw new Error('index.html من نشر آخر');
+}
+
+async function downloadFile(cache, old, url) {
+  const hashed = url.startsWith('./assets/');
+  if (hashed && await cache.match(url, { ignoreVary: true })) return;
+  const copy = hashed && old ? await old.match(url, { ignoreVary: true }) : null;
+  if (copy) return cache.put(url, copy);
+
+  // مهلة لكل ملف حتى لا يعلق التنزيل على اتصال متوقف
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 3 * 60 * 1000);
+  try {
+    const res = await fetch(new Request(url, { cache: 'reload' }), { signal: abort.signal });
+    if (!res.ok) throw new Error(url + ' ' + res.status);
+    if (url === './index.html' || url === './') await assertSameBuild(res);
+    await cache.put(url, res);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function downloadUpdate() {
+  const cache = await caches.open(CACHE_NAME);
+  const approved = await readApproved();
+  const old = approved && approved !== CACHE_NAME && await caches.has(approved) ? await caches.open(approved) : null;
+  let done = 0;
+  for (const url of ASSETS_TO_CACHE) {
+    await downloadFile(cache, old, url);
+    reportProgress(++done);
+  }
+}
+
+// تنزيل واحد في كل مرة: ضغطة ثانية (من نافذة أخرى) تنضم إليه
+const downloadOnce = () => downloading
+  || (downloading = downloadUpdate().finally(() => { downloading = null; }));
+
 self.addEventListener('message', (event) => {
   const type = event.data?.type || event.data;
   const reply = (data) => event.ports?.[0]?.postMessage(data);
@@ -37,22 +92,25 @@ self.addEventListener('message', (event) => {
     event.waitUntil(readApproved().then((name) => reply({ pending: !!name && name !== CACHE_NAME })));
   } else if (type === 'APPLY_UPDATE' || type === 'SKIP_WAITING') {   // SKIP_WAITING: ترسلها النسخ السابقة
     const isActive = self.registration.active === self.serviceWorker;
-    event.waitUntil(writeApproved(CACHE_NAME)
+    // الموافقة أولاً ثم التنزيل: لا نعتمد النسخة إلا بعد اكتمال تنزيلها
+    const port = event.data?.progress ? event.ports?.[0] : null;
+    if (port) progressPorts.add(port);
+    event.waitUntil(downloadOnce()
+      .finally(() => progressPorts.delete(port))
+      .then(() => writeApproved(CACHE_NAME))
       .then(() => (isActive ? pruneCaches([CACHE_NAME, META_CACHE]) : self.skipWaiting()))
-      .then(() => reply({ ok: true })));
+      .then(() => reply({ ok: true }), () => reply({ ok: false })));
   }
 });
 
-// تثبيت عامل الخدمة وتخزين ملفات النسخة الجديدة في كاشها الخاص (دون تفعيلها)
+// تثبيت عامل الخدمة: أول مرة فقط ننزّل الملفات هنا. عند وجود نسخة معتمدة لا ننزّل شيئاً
+// حتى يضغط المستخدم «تحديث الآن» (حفاظاً على باقته).
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('Opened cache');
-      // cache: 'reload' = الجلب من الخادم دائماً. (بدونه قد يُخزَّن index.html القديم من كاش المتصفح بعد النشر،
-      // فيشير لملفات لم تعد موجودة على الخادم.)
-      return cache.addAll(ASSETS_TO_CACHE.map((url) => new Request(url, { cache: 'reload' })));
-    })
-  );
+  event.waitUntil((async () => {
+    const approved = await readApproved();
+    if (approved && await caches.has(approved)) return;
+    await precache();
+  })());
 });
 
 // عند التفعيل نحذف الكاشات الزائدة، مع إبقاء النسخة الموافَق عليها والنسخة الجديدة

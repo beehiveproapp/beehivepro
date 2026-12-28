@@ -36,7 +36,7 @@ try:
         pg.locator('.mobile-nav-item, nav button').filter(has_text='الخلايا').first.click(); pg.wait_for_timeout(400)
         pg.fill('#hive-id', '1'); pg.wait_for_timeout(400); pg.fill('#frames', '6')
         pg.locator('[data-action="save-hive"]').first.click(); pg.wait_for_timeout(600)
-        check('رقم الإصدار يظهر في القائمة', '4.3.0' in pg.locator('#app-version').inner_text(), pg.locator('#app-version').inner_text())
+        check('رقم الإصدار يظهر في القائمة', '4.3.1' in pg.locator('#app-version').inner_text(), pg.locator('#app-version').inner_text())
         check('بطاقة «تحديث التطبيق» أُزيلت من الإعدادات', pg.locator('[data-action="check-app-update"]').count() == 0)
         check('لا نافذة تحديث والنسخة الحالية هي الأحدث', modal_text() == '')
 
