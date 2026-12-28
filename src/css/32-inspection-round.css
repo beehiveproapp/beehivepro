@@ -1,0 +1,137 @@
+/* ===== زر الدخول ===== */
+.round-start-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%;
+    margin: 0 0 var(--space-4); min-height: 64px; padding: var(--space-3) var(--space-4);
+    border: 0; border-radius: var(--radius-lg, 14px); cursor: pointer;
+    background: var(--success-color, #15803d); color: #fff; text-align: center;
+}
+.round-start-title { font-size: 1.15rem; font-weight: 800; }
+.round-start-sub { font-size: 0.8rem; opacity: .9; font-weight: normal; }
+
+/* ===== شاشة الجولة: كاملة، وزر الإجراء الرئيسي في متناول الإبهام ===== */
+#round-overlay {
+    position: fixed; inset: 0; z-index: 3500; display: flex;   /* فوق شريط التنقل (2000) والشريط العائم (2500) والقائمة (3000)، وتحت النوافذ (9999) */ flex-direction: column;
+    background: var(--bg-color, #f7f3ec); color: var(--text-color);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box; overflow-y: auto;
+}
+body.round-active { overflow: hidden; }
+/* أثناء الجولة: شريط التراجع العام مخفي (لدينا زر تراجع داخل الشاشة) والإشعارات تصعد فوق الزر الرئيسي */
+body.round-active #undo-bar { display: none !important; }
+body.round-active #notification-container { top: 8px; bottom: auto !important; z-index: 3600; }
+
+.round-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.round-top button { margin: 0; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 22px; font-weight: 700; cursor: pointer; }
+.round-x { background: rgba(0,0,0,.08); color: var(--text-color); }
+.round-undo { background: #1f2937; color: #fff; }
+.round-count { font-weight: 700; }
+.round-bar { height: 6px; border-radius: 3px; background: rgba(0,0,0,.1); margin: 6px 0 12px; overflow: hidden; }
+.round-bar > div { height: 100%; background: var(--success-color, #15803d); transition: width .25s; }
+
+.round-card {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    text-align: center; background: var(--content-bg-color, #fff); border: 1px solid var(--border-color);
+    border-radius: 18px; padding: 16px 12px;
+}
+.round-label { opacity: .7; font-size: 0.95rem; }
+.round-id { font-size: 4.2rem; font-weight: 800; line-height: 1; color: var(--header-color, #b45309); }
+.round-last { opacity: .85; font-size: 0.95rem; }
+.round-note-last { font-size: 0.85rem; opacity: .85; background: rgba(0,0,0,.05); border-radius: 8px; padding: 6px 10px; max-width: 100%; overflow-wrap: anywhere; }
+.round-frames { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; }
+.round-frames > div { min-width: 90px; }
+.round-frames strong { display: block; font-size: 2.6rem; line-height: 1.1; }
+.round-frames small { opacity: .75; }
+.round-frames button {
+    margin: 0; width: 64px; height: 64px; border-radius: 50%; border: 0; font-size: 2rem; font-weight: 700;
+    background: var(--header-alt-color, #b45309); color: #fff; cursor: pointer; line-height: 1;
+}
+#round-note { width: 100%; max-width: 420px; margin-top: 8px; box-sizing: border-box; }
+
+.round-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.round-ok {
+    width: 100%; min-height: 64px; margin: 0; border: 0; border-radius: 16px; cursor: pointer;
+    background: var(--success-color, #15803d); color: #fff; font-size: 1.2rem; font-weight: 800;
+}
+.round-secondary { display: flex; gap: 8px; }
+.round-secondary button { flex: 1; margin: 0; min-height: 48px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--content-bg-color, #fff); color: var(--text-color); font-weight: 600; cursor: pointer; }
+.round-summary h2 { margin: 4px 0; }
+.round-summary p { margin: 4px 0; line-height: 1.8; }
+.round-summary .round-ok { margin-top: 12px; max-width: 320px; }
+
+/* ===== جولة الدعم ===== */
+.round-pair { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 3.6rem; font-weight: 800; line-height: 1; color: var(--header-color, #b45309); }
+.round-pair i { font-style: normal; font-size: 2.2rem; color: var(--text-color); opacity: .6; }
+.round-habit { font-size: 0.88rem; opacity: .9; background: rgba(0,0,0,.05); border-radius: 8px; padding: 6px 10px; max-width: 100%; overflow-wrap: anywhere; }
+.round-plan { margin-top: 6px; font-size: 1rem; }
+.round-result { font-size: 0.95rem; opacity: .85; }
+.round-edit { width: 100%; max-width: 420px; margin-top: 8px; text-align: right; }
+.round-q { font-weight: 700; margin: 8px 0 2px; font-size: 0.95rem; }
+.round-radio { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 0; cursor: pointer; }
+.round-radio input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; flex-shrink: 0; }
+.round-radio span { font-weight: normal; }
+
+/* ===== أزرار الملاحظات السريعة (الاستمارة، نافذة التعديل، جولة الفحص) ===== */
+.note-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.note-chips:empty { display: none; }
+.note-chip {
+    margin: 0; min-height: 40px; padding: 6px 12px; border-radius: 20px; cursor: pointer;
+    border: 1px solid var(--border-color); background: var(--content-bg-color, #fff); color: var(--text-color);
+    font-size: 0.9rem; font-weight: 600; width: auto;
+}
+.note-chip.learned { border-style: dashed; }
+.note-chip.active { background: var(--success-color, #15803d); border-color: var(--success-color, #15803d); color: #fff; }
+.note-chips.grouped { display: block; }
+.note-toggle, .note-done { width: 100%; min-height: 44px; margin: 0; border-radius: 10px; font-weight: 700; cursor: pointer; }
+.note-toggle { border: 1px solid var(--border-color); background: var(--content-bg-color, #fff); color: var(--text-color); }
+.note-panel { margin-top: 8px; padding: 12px; border: 1px solid var(--border-color); border-radius: 16px; }
+.note-group-title { margin: 0 0 8px; font-weight: 700; }
+.note-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+.note-group-state { grid-template-columns: repeat(3, 1fr); }
+.note-panel .note-chip { width: 100%; min-height: 44px; padding: 6px; border-radius: 10px; }
+.note-panel .note-chip.active { background: #b4530a; border-color: #b4530a; color: #fff; }
+.note-done { border: 0; background: #b4530a; color: #fff; }
+.round-chips { justify-content: center; max-width: 100%; margin-top: 10px; }
+.round-chips .note-chip { min-height: 44px; }
+
+/* ===== أهداف اللمس ≥ 44px على الجوال ===== */
+@media (max-width: 768px) {
+    .site-control-btn { min-width: 44px; min-height: 44px; }
+    .note-chip { min-height: 44px; }
+}
+
+/* ===== جولة الإجراء: شاشة اختيار الإجراء ===== */
+.round-chooser { justify-content: flex-start; overflow-y: auto; }
+.round-chooser h2 { margin: 6px 0 0; }
+.round-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 10px; }
+.round-action-btn { margin: 0; min-height: 56px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--content-bg-color, #fff); color: var(--text-color); font-size: 1rem; font-weight: 700; cursor: pointer; }
+.round-action-btn.plus { border-color: var(--success-color, #15803d); }
+.round-action-btn.minus { border-color: var(--danger-color, #b91c1c); }
+
+/* ===== بطاقة «تقدّمك» في الرئيسية ===== */
+.progress-card { margin-top: 20px; padding: var(--space-4, 16px); border: 1px solid var(--border-color); border-radius: var(--radius-lg, 14px); background: var(--content-bg-color, #fff); }
+.progress-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; color: var(--header-color, #b45309); }
+.progress-row { font-size: 0.92rem; line-height: 1.8; }
+.progress-row small { opacity: .7; }
+.progress-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.progress-actions button { flex: 1 1 140px; margin: 0; min-height: 44px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color, #f7f3ec); color: var(--text-color); font-weight: 700; cursor: pointer; }
+
+/* ===== رسالتك لنفسك + سبب اليوم ===== */
+.next-note-callout:empty { display: none; }
+.next-note-callout { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: rgba(217, 119, 6, .12); border: 1px solid rgba(217, 119, 6, .45); font-size: 0.9rem; }
+.next-note-badge { margin-top: 4px; padding: 3px 8px; border-radius: 8px; background: rgba(217, 119, 6, .14); font-size: 0.85em; }
+.round-msg { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; background: rgba(217, 119, 6, .14); border: 1px solid rgba(217, 119, 6, .5); font-size: 1rem; overflow-wrap: anywhere; }
+.round-why { font-size: 0.85rem; opacity: .85; }
+#round-next { width: 100%; max-width: 420px; box-sizing: border-box; margin-top: 8px; }
+
+/* ===== خطة اليوم ===== */
+.plan-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin: 0 0 12px; min-height: 64px; padding: 10px 14px; border: 0; border-radius: 14px; cursor: pointer; background: var(--header-alt-color, #b45309); color: #fff; }
+.plan-head { margin: 6px 0 8px; }
+.plan-q { font-weight: 700; margin-bottom: 6px; }
+.plan-counts { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-count { margin: 0; min-width: 56px; min-height: 48px; padding: 6px 14px; border-radius: 24px; border: 1px solid var(--border-color); background: var(--content-bg-color, #fff); color: var(--text-color); font-weight: 700; cursor: pointer; }
+.plan-count.on { background: var(--success-color, #15803d); border-color: var(--success-color, #15803d); color: #fff; }
+.plan-list { flex: 1; overflow-y: auto; margin: 4px 0 8px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--content-bg-color, #fff); padding: 4px 10px; }
+.plan-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border-color); }
+.plan-id { min-width: 52px; text-align: center; font-size: 1.8rem; font-weight: 800; color: var(--header-color, #b45309); line-height: 1.1; }
+.plan-why { flex: 1; font-size: 0.92rem; line-height: 1.6; overflow-wrap: anywhere; }
+.plan-rest { padding: 12px 4px; font-size: 0.9rem; opacity: .85; }

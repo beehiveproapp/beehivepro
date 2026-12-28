@@ -1,0 +1,27 @@
+/* ==========================================
+   تمييز بطاقات الخلايا بالألوان حسب الحالة
+   ========================================== */
+.table-wrapper tr.hive-strong {
+    border: 1px solid color-mix(in srgb, var(--success-color) 40%, transparent) !important;
+    border-right: 5px solid var(--success-color) !important;
+    background: color-mix(in srgb, var(--success-color) 5%, var(--content-bg-color)) !important;
+}
+.table-wrapper tr.hive-medium {
+    border: 1px solid color-mix(in srgb, var(--warning-color) 40%, transparent) !important;
+    border-right: 5px solid var(--warning-color) !important;
+    background: color-mix(in srgb, var(--warning-color) 5%, var(--content-bg-color)) !important;
+}
+.table-wrapper tr.hive-weak {
+    border: 1px solid color-mix(in srgb, var(--danger-color) 40%, transparent) !important;
+    border-right: 5px solid var(--danger-color) !important;
+    background: color-mix(in srgb, var(--danger-color) 5%, var(--content-bg-color)) !important;
+}
+
+@media (max-width: 768px) {
+    .table-wrapper tr.hive-strong,
+    .table-wrapper tr.hive-medium,
+    .table-wrapper tr.hive-weak {
+        margin-bottom: var(--space-3) !important;
+        border-right-width: 6px !important;
+    }
+}

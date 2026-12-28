@@ -1,0 +1,20 @@
+/* ==========================================
+   تأثيرات السحب والانزلاق للتبويبات
+   ========================================== */
+@keyframes slideInFromLeftRTL {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideInFromRightRTL {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+
+@media (max-width: 768px) {
+    #notification-container { bottom: 88px !important; }
+}
+
+
+.tab-content.active { animation: fadeIn 0.25s ease-out forwards; }
+.form-tab-content.active { animation: fadeIn 0.25s ease-out forwards; }

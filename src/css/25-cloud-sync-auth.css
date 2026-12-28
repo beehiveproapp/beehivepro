@@ -1,0 +1,124 @@
+/* ==========================================
+   واجهة "مزامنة السحابة" — هوية ذهبية على خلفية داكنة
+   مستقلة عمداً عن تبديل الوضع الفاتح/الليلي (تبقى ثابتة بصرياً
+   كشاشة "بوابة" مميزة)، لذلك تُعرَّف هنا مجموعة توكِنز محلية خاصة
+   بهذا المكوّن (Component Tokens) بدل الاعتماد على الطبقة الدلالية
+   العامة التي تتغيّر مع النمط — تماشياً مع بنية 01-variables.css
+   الثلاثية الطبقات، مع إبقاء هذا السياق مستقلاً كما صُمم أصلاً.
+   ========================================== */
+.cloud-sync-modal {
+    /* -- توكِنز محلية (Component Tokens): تستخدم amber-400/300 كقيم أولية -- */
+    --cs-accent-rgb: 245, 158, 11;      /* amber-400 */
+    --cs-accent: #f59e0b;
+    --cs-accent-strong: #fde68a;        /* amber-200 تقريباً، للعناوين البارزة */
+    --cs-text-muted: #c9b48a;
+    --cs-text-subtle: #7a6a4f;
+    --cs-link: #e9c46a;
+    --cs-signout: #f2a65a;
+    --cs-border-rgb: 217, 119, 6;       /* amber-500 */
+}
+
+#firebase-modal.cloud-sync-modal {
+    background: radial-gradient(circle at 50% 0%, rgba(36, 28, 20, 0.6), rgba(0,0,0,0.94));
+    backdrop-filter: blur(2px);
+}
+
+.cloud-sync-modal #firebase-box {
+    position: relative;
+    width: 92%;
+    max-width: 420px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 22, 12, 0.97), rgba(10, 8, 5, 0.98));
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(var(--cs-border-rgb), 0.35);
+    box-shadow:
+        0 0 0 1px rgba(var(--cs-border-rgb), 0.08),
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        0 0 40px rgba(180, 83, 9, 0.15);
+    animation: cs-pop-in 0.3s ease;
+}
+
+.cloud-sync-modal #firebase-box::before {
+    content: "";
+    position: absolute; inset: 0; border-radius: var(--radius-lg);
+    opacity: 0.05; pointer-events: none;
+    background-image:
+        repeating-linear-gradient(60deg, var(--cs-accent) 0, var(--cs-accent) 1px, transparent 1px, transparent 26px),
+        repeating-linear-gradient(-60deg, var(--cs-accent) 0, var(--cs-accent) 1px, transparent 1px, transparent 26px);
+}
+
+@keyframes cs-pop-in {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.cs-title { position: relative; margin: 2px 0 14px; font-size: 1.35em; color: var(--cs-accent); text-shadow: 0 0 18px rgba(var(--cs-accent-rgb), 0.3); }
+.cs-title-sm { font-size: 1.15em; margin-top: 6px; }
+
+.cs-banner-wrap {
+    position: relative; margin: 0 auto var(--space-4); border-radius: var(--radius-md); overflow: hidden;
+    border: 1px solid rgba(var(--cs-border-rgb), 0.4); box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+.cs-banner-img { display: block; width: 100%; height: auto; }
+
+.cs-intro { margin-bottom: var(--space-1); }
+.cs-intro-title { color: var(--cs-accent-strong); font-weight: 700; font-size: 1.05em; margin: 4px 0 6px; }
+.cs-intro-sub { color: var(--cs-text-muted); font-size: 0.88em; line-height: 1.6; margin: 0 0 var(--space-2); }
+
+.auth-buttons { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+
+.cs-btn {
+    display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+    width: 100%; padding: var(--space-3) var(--space-3); min-height: var(--touch-min);
+    border-radius: var(--radius-md); border: 1px solid transparent;
+    font-weight: 700; font-size: 0.95em; cursor: pointer;
+    transition: transform var(--transition-fast), filter var(--transition-fast), opacity var(--transition-fast);
+    color: var(--button-primary-text);
+}
+.cs-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.cs-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+/* ألوان زر "Google" محفوظة كما هي حرفياً (وليست توكِنز محلية) لأنها
+   مفروضة بإرشادات هوية جوجل البصرية (Google Identity Branding)
+   ولا يجوز اشتقاقها من نظام ألوان التطبيق. */
+.cs-btn-google { background: #fff; color: #3c4043; border: 1px solid #e0e0e0; }
+.cs-btn-google i { color: #DB4437; }
+
+/* تستخدم التوكِن المحلي الثابت (--cs-accent) بدل --header-alt-color
+   العالمي، لأن الأخير يتغيّر مع وضع التطبيق الفاتح/الداكن — وهذا
+   يخالف مبدأ هذا المكوّن بالبقاء ثابتاً بصرياً، وكان يُنتج تبايناً
+   غير كافٍ (3.51:1 فقط) عندما يكون التطبيق في الوضع الفاتح. */
+.cs-btn-email { background: var(--cs-accent); color: #241606; }
+
+.cs-link-btn {
+    background: transparent; border: none; color: var(--cs-link); font-size: 0.88em;
+    padding: var(--space-1); cursor: pointer; min-height: 36px;
+    display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+    transition: color var(--transition-fast);
+}
+.cs-link-btn:hover { color: var(--cs-accent); text-decoration: underline; background: transparent; }
+.cs-link-signout { color: var(--cs-signout); }
+.cs-link-btn:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
+
+.cs-divider { display: flex; align-items: center; gap: var(--space-2); color: var(--cs-text-subtle); font-size: 0.82em; margin: 4px 0; }
+.cs-divider::before, .cs-divider::after { content: ""; flex: 1; height: 1px; background: rgba(var(--cs-border-rgb), 0.25); }
+
+.cs-verify-icon { font-size: 2.4em; color: var(--cs-accent); margin-bottom: 6px; animation: cs-pulse 2s ease-in-out infinite; }
+@keyframes cs-pulse {
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+}
+.cs-verify-note {
+    font-size: 0.82em; color: var(--cs-text-muted);
+    background: rgba(var(--cs-border-rgb), 0.08); border: 1px solid rgba(var(--cs-border-rgb), 0.25);
+    border-radius: var(--radius-md); padding: var(--space-3); line-height: 1.6; margin: var(--space-3) 0;
+}
+.cs-verify-status { min-height: 20px; font-size: 0.85em; margin-bottom: 4px; color: var(--cs-accent-strong); }
+
+@media (max-width: 420px) {
+    .cloud-sync-modal #firebase-box { padding: var(--space-4) var(--space-3) var(--space-5); }
+    .cs-title { font-size: 1.15em; }
+}

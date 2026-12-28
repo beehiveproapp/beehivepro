@@ -1,0 +1,6 @@
+.has-new { position: relative; }
+.has-new::after { content: ""; position: absolute; top: 2px; inset-inline-end: 2px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; pointer-events: none; }
+.new-features { border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+.report-dialog { width: min(94vw, 480px); max-height: 92vh; border: 0; border-radius: 12px; padding: 12px; }
+.report-dialog img { width: 100%; max-height: 66vh; object-fit: contain; }
+.report-dialog div { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }

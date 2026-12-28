@@ -1,0 +1,54 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+    -webkit-text-size-adjust: 100%;
+    /* طباعة مرنة (Fluid Typography): تتمدد بسلاسة بين حدين بدل
+       القفز المفاجئ بين نقاط توقف — تحسب من عرض الشاشة مع حد أدنى
+       وأقصى ثابتين، مطابقةً لتوصية الوثيقة باستخدام clamp(). */
+    font-size: clamp(15px, 0.5vw + 13.8px, 17px);
+}
+
+/* WCAG 2.4.11 Focus Not Obscured: يضمن أن الشريط العائم السفلي
+   (floating-selection-bar) والتنقل الثابت لا يخفيان العنصر
+   الذي ينتقل إليه التركيز عند التمرير للأسفل */
+html { scroll-padding-bottom: 96px; }
+@media (min-width: 769px) { html { scroll-padding-bottom: 40px; } }
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    direction: rtl;
+    display: flex;
+    min-height: 100vh;
+    line-height: 1.55;
+    font-weight: var(--font-weight-body);
+    transition: background-color var(--transition-base), color var(--transition-base);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-weight: var(--font-weight-heading); }
+
+/* حلقة تركيز مطابقة لمعيار WCAG 2.2 — 2.4.13 Focus Appearance:
+   محيط بسماكة 2px (--focus-ring-width) بتباين 3:1 على الأقل،
+   مع outline-offset لتجنّب التداخل البصري مع حواف الأزرار الدائرية،
+   بالإضافة لتوهج خفيف تكميلي (--focus-ring) للاتساق مع الهوية. */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-sm);
+}
+
+::selection { background: var(--header-alt-color); color: var(--button-primary-text); }
+
+/* شريط تمرير أنحف ومتناسق مع الهوية */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--header-alt-color); }
+
+.app-hidden { display: none !important; }
+.feature-hidden { display: none !important; }

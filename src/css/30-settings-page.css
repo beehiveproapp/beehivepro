@@ -1,0 +1,50 @@
+/* ==========================================
+   صفحة الإعدادات: التنقل، الأقسام، الصفوف، وزر الشرح (؟)
+   ========================================== */
+.settings-lead { font-size: 0.88rem; color: var(--text-muted); margin: -4px 0 14px; line-height: 1.7; }
+
+/* التنقل بين الأقسام */
+.settings-nav { display: flex; gap: 6px; padding: 4px; margin-bottom: var(--space-4); border: 1px solid var(--border-color);
+    border-radius: var(--radius-md); background: rgba(128,128,128,0.06); }
+.settings-nav-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 8px;
+    background: transparent; color: var(--text-color); border: none; border-radius: calc(var(--radius-md) - 2px);
+    font-size: 0.88rem; font-weight: 600; cursor: pointer; box-shadow: none; }
+.settings-nav-btn.active { background: var(--header-color); color: #fff; }
+.settings-section { display: none; }
+.settings-section.active { display: block; }
+
+/* عنوان البطاقة */
+.settings-card-title { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1rem; }
+.settings-card-title i { color: var(--header-color); }
+
+/* صف إعداد موحّد */
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0;
+    border-bottom: 1px solid rgba(128,128,128,0.15); }
+.setting-row:last-child { border-bottom: none; }
+.setting-text { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.setting-text label { margin: 0; font-size: 0.9rem; font-weight: 600; }
+.setting-text i { color: var(--header-color); margin-inline-end: 6px; }
+.setting-row .recs-input { width: 84px; flex-shrink: 0; text-align: center; }
+.setting-row select.recs-input { width: auto; min-width: 150px; }
+.setting-row > button { flex-shrink: 0; }
+
+/* زر الشرح الصغير (؟) */
+button.help-tip { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 18px; height: 18px; min-width: 0; min-height: 0; padding: 0; margin-inline-start: 6px;
+    border: 1px solid var(--text-muted); border-radius: 50%; background: transparent; color: var(--text-muted);
+    font-size: 11px; font-weight: bold; line-height: 1; cursor: pointer; box-shadow: none; transform: none; vertical-align: middle; }
+button.help-tip::after { content: ""; position: absolute; inset: -9px; } /* منطقة لمس أكبر للجوال */
+button.help-tip:hover, button.help-tip[aria-expanded="true"] { background: var(--header-color); border-color: var(--header-color); color: #fff; }
+button.help-tip:focus-visible { outline: 2px solid var(--header-color); outline-offset: 2px; }
+
+.help-popover { position: fixed; z-index: 10000; max-width: min(320px, calc(100vw - 24px)); padding: 10px 12px;
+    border-radius: 10px; background: var(--content-bg-color); color: var(--text-color); border: 1px solid var(--header-color);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25); font-size: 0.82rem; line-height: 1.8; text-align: right; }
+
+.recs-step .help-tip { margin-inline-start: 2px; }
+.recs-group > summary .help-tip { float: none; }
+
+@media (max-width: 600px) {
+    .settings-nav-btn { flex-direction: column; gap: 2px; font-size: 0.78rem; padding: 8px 4px; }
+    .setting-row { flex-wrap: wrap; }
+}
